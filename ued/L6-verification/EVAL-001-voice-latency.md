@@ -14,7 +14,7 @@
 | 评估日期   | 2026-11-26                     |
 | 评估类型   | 性能                           |
 | 后续动作   | 无需                           |
-| 关联文档   | L6-001、L5-002                 |
+| 关联文档   | L3-001、L6-001、L5-002         |
 | 所用术语   | 语音欠载                       |
 
 ## 摘要
@@ -29,8 +29,8 @@
 
 ## 评价对象与范围
 
-- **评价对象**：[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)、[FLW-002（DMR 接收与播放）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#flw-002)、[DEC-002（以延迟为先的发射与起播取舍）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#dec-002)
-- **纳入**：M17、DMR、NXDN48、P25、YSF 的直通语音；PTT 到首个声音的端到端时间；接收端语音欠载计数
+- **评价对象**：[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)、[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)、[DDU-005（数字语音播放）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#ddu-005)、[FLW-002（DMR 接收与播放）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#flw-002)、[DEC-002（以延迟为先的发射与起播取舍）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#dec-002)
+- **纳入**：M17、DMR、NXDN48、P25、YSF 的直通语音；PTT 到首个声音的端到端时间；接收端统一语音播放的起播与欠载计数
 - **排除（非目标）**：不评价中继、热点网关、跨网络链路与 FM 模式；不外推到不同机型或不同固件版本
 
 ## 使用情境
@@ -120,6 +120,8 @@
 | NFR-001 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-002 | 细项 | L2-001 | 1 | 2026-12-04 |
 | AC-011 | 细项 | L2-001 | 1 | 2026-12-04 |
+| CMP-008 | 细项 | L3-001 | 1 | 2026-12-04 |
+| DDU-005 | 细项 | L5-002 | 1 | 2026-12-04 |
 | FLW-002 | 细项 | L5-002 | 1 | 2026-12-04 |
 | DEC-002 | 细项 | L5-002 | 1 | 2026-12-04 |
 

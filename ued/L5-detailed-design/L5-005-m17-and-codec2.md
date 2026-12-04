@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义 M17 直通语音的软件收发链与 Codec 2 3200 定点实现，目标是在 8 kHz 鉴频录音上完成解调、纠错与编解码，并共用统一语音播放。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)。
+本稿定义 M17 直通语音的软件收发链与 Codec 2 3200 定点实现，目标是在 8 kHz 鉴频录音上完成解调、纠错与编解码，并共用统一语音播放。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)。
 
 ## 2. 内部结构与详细设计单元
 
@@ -126,6 +126,7 @@ Viterbi 使用解调软值计算代价，并把静音门限提高到 64，弱信
 |----------|------|----------|----------|----------|
 | CMP-006 | 细项 | L3-001 | 1 | 2026-12-04 |
 | CMP-007 | 细项 | L3-001 | 1 | 2026-12-04 |
+| CMP-008 | 细项 | L3-001 | 1 | 2026-12-04 |
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-002 | 细项 | L2-001 | 1 | 2026-12-04 |
 | REF-002 | 细项 | REF-002 | 1 | 2026-12-04 |

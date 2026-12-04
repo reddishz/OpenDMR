@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义 DMR 时隙收发、发射编排与数字语音播放的内部结构，目标是在 60 ms 级突发时序下保持语音连续，并把中断内的工作压到最小。关联 [CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)。AMBE+2 编解码的算法与实测以 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 为权威。
+本稿定义 DMR 时隙收发、发射编排与数字语音播放的内部结构，目标是在 60 ms 级突发时序下保持语音连续，并把中断内的工作压到最小。关联 [CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)、[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)。AMBE+2 编解码的算法与实测以 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 为权威。
 
 ## 2. 内部结构与详细设计单元
 
@@ -44,7 +44,8 @@ classDiagram
         +突发组装()
         +状态机()
     }
-    class 语音播放 {
+    class 数字语音播放 {
+        <<CMP-008>>
         +准备功放()
         +队列()
         +起播判定()
@@ -55,7 +56,7 @@ classDiagram
         +欠载对齐()
     }
     DMR收发引擎 --> 发射编排
-    DMR收发引擎 --> 语音播放
+    DMR收发引擎 --> 数字语音播放 : 提交 PCM 帧
 ```
 
 <a id="ddu-004"></a>

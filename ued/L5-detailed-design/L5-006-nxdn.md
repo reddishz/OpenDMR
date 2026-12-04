@@ -25,7 +25,7 @@
 
 ## 1. 设计目标
 
-本稿定义 NXDN48 常规语音的软件收发：接收走 FM 录音与软件解调，发射经物理层 FIFO，并定义 RAN、个呼与界面参数语义。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)。
+本稿定义 NXDN48 常规语音的软件收发：接收走 FM 录音与软件解调，发射经物理层 FIFO，并定义 RAN、个呼与界面参数语义。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)。
 
 ## 2. 内部结构与详细设计单元
 
@@ -132,6 +132,7 @@
 |----------|------|----------|----------|----------|
 | CMP-006 | 细项 | L3-001 | 1 | 2026-12-04 |
 | CMP-007 | 细项 | L3-001 | 1 | 2026-12-04 |
+| CMP-008 | 细项 | L3-001 | 1 | 2026-12-04 |
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-002 | 细项 | L2-001 | 1 | 2026-12-04 |
 | REF-002 | 细项 | REF-002 | 1 | 2026-12-04 |

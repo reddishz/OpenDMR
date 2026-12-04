@@ -821,7 +821,7 @@ OpenGD77 CPS 写入的码表不经转换即可使用。
 | RUL-004 路径措辞 | 27 字节临界区拷贝属于引擎接收路径，不是发射回退路径 | 已改正 [RUL-004](../L5-detailed-design/L5-002-dmr-and-voice-path.md#rul-004) | [PLN-016](#pln-016) |
 | 旧芯片复位函数残留 | `p25_phy_rx_rearm()` 无调用者，旧物理层接收路径仅保留代码 | 待确认后清理代码 | [PLN-017](#pln-017) |
 | `docs/p25.md` 参考章节定位 | 资料声明芯片接收已不用，但旧复位规则仍完整保留 | 待上游确认资料保留方式 | [PLN-018](#pln-018) |
-| 数字语音播放归属 | `voice_play` 被 DMR、P25、NXDN、M17、YSF、D-STAR 共用，DDU-005 仍挂 CMP-007 | 已新增 CMP-008 并改挂 DDU-005 | [PLN-019](#pln-019) |
+| 数字语音播放归属 | `voice_play` 被 DMR、P25、NXDN、M17、YSF、D-STAR 共用，DDU-005 仍挂 CMP-007 | 已新增 CMP-008，DDU-005 改挂并同步各制式 L5 | [PLN-019](#pln-019) |
 
 **规划项明细**
 
@@ -1212,6 +1212,7 @@ RUL-004 原称「引擎回退路径在临界区内只拷出 27 字节」；该 2
 - **建议复审日期**：无
 - **落实记录**：
   - 2026-12-04：新增 [CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)，[DDU-005（数字语音播放）](../L5-detailed-design/L5-002-dmr-and-voice-path.md#ddu-005) 改挂该组件
+  - 2026-12-04：DMR、P25、M17、NXDN、YSF、D-STAR 的 L5 与 [EVAL-001（语音端到端延迟评估）](../L6-verification/EVAL-001-voice-latency.md) 已补 CMP-008 关联与引用
 - **出处**：外部评审与代码核对（`src/services/voice_play.c` 及各制式接收模块）
 
 DDU-005 定义统一的数字语音播放，来源却指向 CMP-007（DMR 引擎与声码器）；CMP-007 的职责边界只有 DMR 解调、突发与声码器，不含播放。代码中 `voice_play` 被 DMR、P25、NXDN、M17、YSF、D-STAR 共用，现归属会让其他制式看起来依赖 DMR 引擎。

@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义 P25 Phase 1 常规语音在电台侧的实现：软件接收 C4FM 与经 HR_C7000 物理层的发射，以及由此确定的复位、省电与界面参数语义。协议帧与 IMBE 声码器来自 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 的 p25 子模块，不在本稿范围。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-002（硬件抽象与驱动）](../L3-architecture/L3-001-concept-architecture.md#cmp-002)。
+本稿定义 P25 Phase 1 常规语音在电台侧的实现：软件接收 C4FM 与经 HR_C7000 物理层的发射，以及由此确定的复位、省电与界面参数语义。协议帧与 IMBE 声码器来自 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 的 p25 子模块，不在本稿范围。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-002（硬件抽象与驱动）](../L3-architecture/L3-001-concept-architecture.md#cmp-002)、[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)。
 
 ## 2. 内部结构与详细设计单元
 
@@ -237,6 +237,7 @@ P25 发射不加前导，直接发 HDU，与标准电台一致。
 | 引用对象 | 类型 | 所在文档 | 钉住代际 | 钉住日期 |
 |----------|------|----------|----------|----------|
 | CMP-006 | 细项 | L3-001 | 1 | 2026-12-04 |
+| CMP-008 | 细项 | L3-001 | 1 | 2026-12-04 |
 | CMP-002 | 细项 | L3-001 | 1 | 2026-12-04 |
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-001 | 细项 | L2-001 | 1 | 2026-12-04 |
