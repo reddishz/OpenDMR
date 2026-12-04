@@ -904,8 +904,10 @@ P25 发射改为不加前导后，尚未在 MMDVM 热点上复测接收质量；
 
 NXDN、YSF、M17、D-STAR 的锁定、超时、门限等常量来自模块 README，尚未逐条与代码核对；设计中的规则可能仍是资料推测。
 
-- 当前不做的原因：阶段 A 只承接已有资料，不逐条代码取证。
-- 重新考虑的条件：阶段 B 按代码逐条核对；不一致项回到对应 RUL / DEC 修正。
+- 2026-12-04 代码核对：NXDN 连续 2 帧有帧同步字但无 CRC 通过即重新搜索（`src/services/nxdn_core.c:64`），320 ms 无语音帧结束（`src/services/nxdn_radio.c:71`）；YSF 连续 4 帧无同步与 FICH 判丢失（`src/services/ysf_core.c:63`），350 ms 无帧结束（`src/services/ysf_radio.c:71`）；D-STAR 连续 3 次无语音帧判丢失（`src/services/dstar_core.c:54`），300 ms 无帧结束（`src/services/dstar_radio.c:74`）；M17 同步最多错 3 位、流帧门限 64、400 ms 无流帧结束（`src/services/m17_core.c:60`、`src/services/m17_radio.c:76`、`:80`）；P25 锁定后 900 符号无同步重新搜索、2000 符号无同步判丢失、400 ms 无 LDU 结束（`src/services/p25_demod.c:64`、`:65`、`src/services/p25_radio.c:71`）。
+- 核对结论：RUL-009、RUL-010、RUL-011、RUL-007 与 DEC-005 的定性规则均与代码一致；上述具体数值按纯实现细节不写入设计，无需修改设计文档。
+- 当前不做的原因：取证已完成，等待上游确认是否把这些常量长期留作实现细节。
+- 重新考虑的条件：上游要求把某个数值上升为约束时，补 CON 或 RUL，并在对应细项写明来源。
 
 <a id="pln-005"></a>
 ### PLN-005：声码器与 P25 子模块集成取证
@@ -924,8 +926,10 @@ NXDN、YSF、M17、D-STAR 的锁定、超时、门限等常量来自模块 READM
 
 两个子模块已检出，但固件的实际链接方式、RAM 覆盖、编译开关与调用点尚未逐项核对；REF-004 只承担算法权威。
 
-- 当前不做的原因：阶段 A 只确认依赖存在与算法来源，不展开集成细节。
-- 重新考虑的条件：阶段 B 核对集成路径；需要时补 DDU（集成契约）或 CON（RAM 与实时约束）。
+- 2026-12-04 代码核对：`src/Makefile:23`、`:25` 分别引入 `../vocoder/c/ambe` 与 `../p25/c`，`:137`、`:142` 分别定义 AMBE 与 P25 源文件的编译规则；`src/ckcpu.ld:134` 起把 AMBE、P25、M17 放入同一覆盖区，`src/dmr/vocoder.c:116` 的 `overlay_use()` 一次装入一种，`:136` 的 `overlay_claim()` 与 `:143` 的 `overlay_release()` 管互斥；P25 的 IMBE 调用点在 `src/services/p25_radio.c`，M17 的 Codec 2 调用点在 `src/services/m17_radio.c`。
+- 与资料对照：`docs/architecture.md:102` 只把该区域描述为「声码器 / 升级区」，并只说明声码器从 Flash 拷入；代码实际还装入 P25 IMBE 与 M17 Codec 2，三者互斥。`ued/` 现有 DDU-011 只写「共用 M17 覆盖区 RAM」，DDU-006 没有资源行，未表达三制式共用同一区域。
+- 当前不做的原因：代码取证已完成，但共用关系是否上升为设计约束（CON）以及 `docs/architecture.md` 是否同步，需上游确认；确认前不改 DDU 与资料。
+- 重新考虑的条件：上游确认后，补 CON（覆盖区互斥与容量）并在 DDU-006、DDU-011、DDU-012 增补资源说明，同时更新 `docs/architecture.md` 的对应区域描述。
 
 <a id="pln-006"></a>
 ### PLN-006：P25 集群范围改为只收跟随
