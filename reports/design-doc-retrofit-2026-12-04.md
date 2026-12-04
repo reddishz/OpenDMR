@@ -12,7 +12,7 @@ OpenDMR 是已稳定运行的整机固件项目，原有设计资料集中在 `d
 ## 2. 产物与当前状态
 
 - 设计树：`ued/`，单系统作用域，共 24 份文档（15 份分层设计文档、2 份 ADR、1 份 EVAL、4 份 REF、1 份索引、1 份术语表）。
-- 细项：全局索引 318 个编码，其中正文定义 161 个；覆盖 L0–L6 全部层级。
+- 细项：全局索引 320 个编码，其中正文定义 162 个；覆盖 L0–L6 全部层级。
 - 状态：全部为 `初稿`，未创建 `baselines/` 产品基线，不构成实现依据。
 - 检查器：`check_docs.py -p ued` 报 38 项，其中 1 项 WARNING 为「缺产品基线快照」（预期行为），37 项 INFO 为 `初稿` 待定稿提示；无 ERROR。
 - 提交：`f8e37c1`（接入与 L0/L1）、`af80df4`（L2–L5 与术语表）、`4f3432a`（L6、EVAL、REF）。
@@ -103,6 +103,6 @@ OpenDMR 是已稳定运行的整机固件项目，原有设计资料集中在 `d
 ## 7. 后续建议
 
 1. design-doc 10.44 已收录逆向接入流程，10.45 仅澄清盘点单位、阶段 B 分桶与 EVAL 基线前评价，不影响本批内容；本项目元信息已迁至 10.45，建议按 reverse-from-existing 执行后续批次。
-2. 第二批阶段 A 的盘点与落盘缺口已补齐（6 份 L5、27 个细项，另新增 REF-004 与 12 个 PLN：5 个存疑/取证项、7 个已定论差异的迁移核对项）：[reverse-stage-a-inventory-2026-12-04.md](reverse-stage-a-inventory-2026-12-04.md)；待 Checkpoint A 人审通过后再进入阶段 B。
-3. 阶段 B 代码事实表与四桶分类已完成并经 Checkpoint B 人审：[reverse-stage-b-facts-2026-12-04.md](reverse-stage-b-facts-2026-12-04.md)。无疑义项已补入 DDU-004、RUL-004、RUL-007；全部发现登记为 PLN-013 至 PLN-018（4 项已落实等待确认，2 项涉及代码清理或资料定位保持未落实）。
+2. 第二批阶段 A 的盘点与落盘缺口已补齐（6 份 L5、27 个细项，另新增 REF-004 与 12 个 PLN：5 个存疑/取证项、7 个已定论差异的迁移核对项）：[reverse-stage-a-inventory-2026-12-04.md](reverse-stage-a-inventory-2026-12-04.md)。Checkpoint A 已通过（2026-12-04），阶段 B 已完成并见 [reverse-stage-b-facts-2026-12-04.md](reverse-stage-b-facts-2026-12-04.md)。
+3. 阶段 B 代码事实表与四桶分类已完成并经 Checkpoint B 人审：[reverse-stage-b-facts-2026-12-04.md](reverse-stage-b-facts-2026-12-04.md)。无疑义项已补入 DDU-004、RUL-004、RUL-007；发现登记为 PLN-013 至 PLN-019（4 项已落实等待确认，3 项涉及代码清理、资料定位或架构归属保持未落实）。
 4. 设计稳定后按 Checkpoint 定稿并建立首份产品基线；此前不据此修改代码。
