@@ -833,7 +833,7 @@ OpenGD77 CPS 写入的码表不经转换即可使用。
 | GPS 校时与位置跟随 | 说明书为定位后自动校准时间 | 实现为有定位时校准，或从未设过有效时间时用模块时间校准；位置相差约 111 m 以上才跟随 | [DDU-023](../L5-detailed-design/L5-011-position-aprs-and-satellite.md#ddu-023) / [CON-012](../L5-detailed-design/L5-011-position-aprs-and-satellite.md#con-012) | [PLN-028](#pln-028) |
 | 卫星过境提醒 | 卫星界面源码注释称有 `SK2` 加左键的过境告警与提示音 | 实现没有告警、计时与提示音，说明书未提；设计不收录 | 待定 | [PLN-029](#pln-029) |
 | 系统服务与主固件差异 | `docs/architecture.md` 称写频线在用或看门狗保持非 0 时照常喂狗；说明书含 150 分钟自动关机 | 写频线活动不再豁免喂狗；自动关机选项跳过 150 分钟并在到点前 1 分钟提示；设置默认值按本机实现；全部信道最近使用修正读取位置 | [DDU-026](../L5-detailed-design/L5-012-system-services-and-power.md#ddu-026) / [DDU-031](../L5-detailed-design/L5-012-system-services-and-power.md#ddu-031) | [PLN-030](#pln-030) |
-| 本机 PIN、锁屏与接收省电 | 说明书有 PIN 与锁屏操作；接收省电只有零散描述 | PIN 行为已入 L5-012；PIN 输入与锁屏界面、接收省电的统一设计仍缺，PIN 无上层需求 | [L5-012](../L5-detailed-design/L5-012-system-services-and-power.md) / 待定 | [PLN-031](#pln-031) |
+| 本机 PIN、锁屏与接收省电 | 说明书有 PIN 与锁屏操作；接收省电只有零散描述 | PIN 输入与锁屏界面、接收省电已分别入 L5-009 与 L5-012；PIN 仍无上层 FR/AC；侧键不弹锁屏提示、PIN 输入 15 秒返回、错误次数到关机清零、不降 CPU 主频为说明书未写的行为 | [L5-009](../L5-detailed-design/L5-009-app-screens-and-scan.md) / [L5-012](../L5-detailed-design/L5-012-system-services-and-power.md) | [PLN-031](#pln-031) |
 | 工厂校准归属与插值 | `docs/factory-calibration.md` 独立描述校准表、副本与字段；CMP-006 与 L5 文档未把校准作为组件职责；文档称插值使用表内频点 | 已新增 L5-013，校准归 CMP-006；插值固定按 400/136 MHz 与 17.5/9.5 MHz 步进，表内频点只用于校验与显示；功放插值向下取整，偏置四舍五入；200–279.975 MHz 仍按 VHF 表 | [L5-013](../L5-detailed-design/L5-013-factory-calibration-and-rf-parameters.md) | [PLN-032](#pln-032) |
 | 固件升级的速率、耗时与两级装载 | `docs/architecture.md` 记 250000 波特、约 33 秒，只写把升级程序加载到 0x44400；IF-003 原写先按 750000 连接、约 35 秒 | 已新增 L5-014：115200 建链后尝试 750000、375000、250000 并逐级降速；工具按 CRC 决定写哪些扇区，升级程序逐扇区擦写并读回；耗时口径仍待确认 | [L5-014](../L5-detailed-design/L5-014-firmware-cable-update.md) | [PLN-033](#pln-033) |
 | 按键映射、快捷键与固定组合键 | `docs/ui-design.md` 与 `keymap.h` 注释称 `SK1 + *` 在 FM 与 DMR 间切换；说明书称任意菜单项都可存为快捷键，监视键不可设为侧键单击 | 已新增 L5-015 承接 25 个可重映射动作、按键设置界面、数字快捷键白名单与按键矩阵不可读组合；模式键按代码与说明书循环十种模式；监视长按在侧键单击可存但无长按效果 | [L5-015](../L5-detailed-design/L5-015-keymap-and-shortcuts.md) | [PLN-034](#pln-034) |
@@ -1513,17 +1513,18 @@ FR-009 的「不预测轨道，只使用写入的根数」与说明书、实现�
 - **登记日期**：2026-12-04
 - **建议复审日期**：2026-12-18
 - **落实记录**：
-  - 2026-12-05：按键映射、按键设置界面与数字快捷键已新增 [L5-015](../L5-detailed-design/L5-015-keymap-and-shortcuts.md) 承接，本项余下 PIN 与接收省电
-- **出处**：系统服务覆盖面核对（`docs/manual.md`、`src/app/pin_screen.c`、`src/app/lock_screen.c`、`src/services/input.c`、`src/services/radio.c`、`src/services/settings.c`）
+  - 2026-12-05：按键映射、按键设置界面与数字快捷键已新增 [L5-015](../L5-detailed-design/L5-015-keymap-and-shortcuts.md) 承接
+  - 2026-12-05：PIN 输入与锁屏界面已新增 [DDU-040](../L5-detailed-design/L5-009-app-screens-and-scan.md#ddu-040)、[DDU-041](../L5-detailed-design/L5-009-app-screens-and-scan.md#ddu-041)、[FLW-012](../L5-detailed-design/L5-009-app-screens-and-scan.md#flw-012)；接收省电已新增 [DDU-042](../L5-detailed-design/L5-012-system-services-and-power.md#ddu-042)
+- **出处**：系统服务覆盖面核对（`docs/manual.md`、`src/app/pin_screen.c`、`src/app/lock_screen.c`、`src/services/radio_eco.c`、`src/services/input.c`、`src/services/radio.c`、`src/services/settings.c`）
 
 系统服务仍有以下部分未在设计树中完整落位：
 
-- 本机 PIN 缺上层需求：L2-001 的 FR-005 只管码表与设置，没有安全或访问限制需求；PIN 的行为已写入 L5-012，但没有可追溯的 FR/AC。
-- PIN 输入与锁屏界面未入 L5-009：输入位数、错误等待、解锁界面超时与返回路径只在源码与说明书中，DDU-019 未覆盖。
-- 接收省电没有统一设计：设置中的省电级别与信道“不省电”标志影响射频占空，L5 只在 RUL-007 定义了 P25 的 210 ms 开机窗口，其它制式与扫描期间的口径未成文。
+- 本机 PIN 缺上层需求：L2-001 的 FR-005 只管码表与设置，没有安全或访问限制需求；PIN 的行为与界面已写入 L5-012 与 L5-009，但没有可追溯的 FR/AC。
+- 说明书未写的界面与省电行为：侧键单按不弹锁屏提示；锁屏 PIN 输入 15 秒无按键返回锁屏；错误次数到关机才清零；接收省电档位 2 以上不降低 CPU 主频（主固件会降）。设计按代码写入，待确认是否补入说明书或改为可观察承诺。
+- 接收省电首次关闭的等待：`radio_eco.c` 注释与 `docs/p25.md` 称空闲 `12 − 2 × 档位` 秒后关闭接收机；代码在 `ECO_INACTIVE` 与 `ECO_WAIT_START` 各计一次，首次关闭实际为两段等待。设计按代码写入，是否为缺陷待确认。
 
-- 当前不做的原因：补 FR/AC 与逐屏设计会扩大本轮范围；先登记缺口，避免把行为散落在服务设计里冒充完整覆盖。
-- 重新考虑的条件：上游确认 PIN 是否作为产品需求、接收省电是否统一按制式描述后，再补 L2 与 L5-009。
+- 当前不做的原因：补 FR/AC 会扩大本轮范围；先登记缺口，避免把行为散落在服务与界面设计里冒充完整覆盖。
+- 重新考虑的条件：上游确认 PIN 是否作为产品需求，以及上述界面与省电行为是否对外承诺后，再补 L2 的需求与验收项。
 
 <a id="pln-032"></a>
 ### PLN-032：工厂校准的组件归属、插值口径与频段落点
