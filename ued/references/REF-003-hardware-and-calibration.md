@@ -16,7 +16,7 @@
 - **类型**：技术文档
 - **出处**：RadioFoundry 硬件数据库；DM-32UV 社区分析；原厂固件参考实现
 - **链接**：https://radiofoundry.org/docs/spec/hardware-db25d ；http://infotex58.ru/forum/index.php?topic=1168.0
-- **本地副本**：`docs/factory-calibration.md`、`docs/fd6818-registers.md`；原厂固件参考 `firmware/dh4570_IAP`
+- **本地副本**：`docs/factory-calibration.md`、`docs/fd6818-registers.md`；原厂固件源码不在本仓库，见 REF-001 与论坛链接
 - **来源版本**：随仓库与社区资料更新
 - **获取日期**：2026-12-04
 - **最近核验日期**：2026-12-04

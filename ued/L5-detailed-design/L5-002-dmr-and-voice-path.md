@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义 DMR 时隙收发、发射编排与数字语音播放的内部结构，目标是在 60 ms 级突发时序下保持语音连续，并把中断内的工作压到最小。关联 [CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)。
+本稿定义 DMR 时隙收发、发射编排与数字语音播放的内部结构，目标是在 60 ms 级突发时序下保持语音连续，并把中断内的工作压到最小。关联 [CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)、[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)。AMBE+2 编解码的算法与实测以 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 为权威。
 
 ## 2. 内部结构与详细设计单元
 
@@ -224,6 +224,7 @@ DMR 的收发节奏与音频功放启动时间由标准与硬件决定，固件�
 | ACT-002 | 细项 | L4-001 | 1 | 2026-12-04 |
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-001 | 细项 | L2-001 | 1 | 2026-12-04 |
+| REF-004 | 细项 | REF-004 | 1 | 2026-12-04 |
 
 ## 变更记录
 

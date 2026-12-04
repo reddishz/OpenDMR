@@ -15,8 +15,8 @@
 ## 来源信息
 
 - **类型**：技术文档
-- **出处**：OpenGD77 社区；DM-32UV 公开分析项目（rogerclarkmelbourne/DM32、infamy/DM32-Protocol-Spec、M7OCM/DM-32UV）
-- **链接**：https://www.opengd77.com/ ；https://github.com/rogerclarkmelbourne/DM32 ；https://github.com/infamy/DM32-Protocol-Spec ；https://github.com/M7OCM/DM-32UV
+- **出处**：OpenGD77 社区；RA4FHE 的 OpenDM32（uC/OS-III 移植，经论坛分发）；DM-32UV 公开分析项目（rogerclarkmelbourne/DM32、infamy/DM32-Protocol-Spec、M7OCM/DM-32UV）
+- **链接**：https://www.opengd77.com/ ；http://infotex58.ru/forum/index.php?topic=1168.0 ；https://github.com/rogerclarkmelbourne/DM32 ；https://github.com/infamy/DM32-Protocol-Spec ；https://github.com/M7OCM/DM-32UV
 - **来源版本**：持续更新，无固定版次
 - **获取日期**：2026-12-04
 - **最近核验日期**：2026-12-04
@@ -25,7 +25,7 @@
 
 ## 摘要
 
-这些资料是码表格式、写频线协议与部分射频行为的公开来源，本项目的 CPS 兼容与协议实现以其为参考之一。设计只引用其中稳定的事实（码表字段、帧结构），不依赖具体页面。失效时的影响：新码表字段或协议细节失去外部对照，需回到本地代码与 `docs/` 记录核对，不改变已有设计结论。
+这些资料是码表格式、写频线协议与部分射频行为的公开来源；原厂固件（RA4FHE 的 OpenDM32）还是寄存器行为与早期界面实现的对照来源，但源码不在本仓库，本项目的 CPS 兼容与协议实现以其为参考之一。设计只引用其中稳定的事实（码表字段、帧结构），不依赖具体页面。失效时的影响：新码表字段或协议细节失去外部对照，需回到本地代码与 `docs/` 记录核对，不改变已有设计结论。
 
 ## 本文引用
 

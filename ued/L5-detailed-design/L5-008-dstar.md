@@ -25,7 +25,7 @@
 
 ## 1. 设计目标
 
-本稿定义 D-STAR DV 模式常规语音的软件收发：GMSK 解调、帧头与语音帧解码、慢速数据，以及呼号、中继路由与界面语义。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)。
+本稿定义 D-STAR DV 模式常规语音的软件收发：GMSK 解调、帧头与语音帧解码、慢速数据，以及呼号、中继路由与界面语义。关联 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)、[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)。D-STAR 的 AMBE 3600x2400 变体由 [REF-004（声码器与 P25 核心子模块）](../references/REF-004-voice-codec-submodules.md) 的声码器子模块提供。
 
 ## 2. 内部结构与详细设计单元
 
@@ -116,6 +116,7 @@ D-STAR 的调制是 GMSK，而电台物理层发射使用升余弦成形，固�
 | CMP-007 | 细项 | L3-001 | 1 | 2026-12-04 |
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | REF-002 | 细项 | REF-002 | 1 | 2026-12-04 |
+| REF-004 | 细项 | REF-004 | 1 | 2026-12-04 |
 
 ## 变更记录
 
