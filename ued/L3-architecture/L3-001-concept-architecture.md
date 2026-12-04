@@ -231,6 +231,7 @@ graph TB
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-005（码表与设置管理）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-005)、[FR-007（固件升级与恢复）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-007)、[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
+- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
 
 承担输入扫描、电源与看门狗、系统时间、设置与码表、电池、写频线链路、数据线升级与空闲管理。
 
@@ -379,6 +380,7 @@ Flash 随机读取与 LCD/外设访问会与音频采样、DMR 时隙处理争�
 | NFR-002 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-019 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-032 | 细项 | L2-001 | 1 | 2026-12-04 |
+| PLN-033 | 细项 | L2-001 | 1 | 2026-12-04 |
 
 ## 变更记录
 

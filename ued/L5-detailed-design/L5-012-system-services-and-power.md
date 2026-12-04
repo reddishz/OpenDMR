@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义设置与码表的持久化、本机 PIN、系统时间、电池与电源、看门狗与输入扫描的内部结构与行为，补齐 [CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005) 在 L5 的落点。写频线读写与数据线升级的外部协议见 [IF-001（写频线码表协议）](../L4-system-design/L4-001-interfaces-and-domain-model.md#if-001) 与 [IF-003（数据线升级协议）](../L4-system-design/L4-001-interfaces-and-domain-model.md#if-003)；设置菜单与电台信息界面的布局见 [L5-009（应用界面、扫描与双守）](L5-009-app-screens-and-scan.md)；GPS 位置与校时条件见 [L5-011（位置、APRS 与业余卫星）](L5-011-position-aprs-and-satellite.md)。
+本稿定义设置与码表的持久化、本机 PIN、系统时间、电池与电源、看门狗与输入扫描的内部结构与行为，补齐 [CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005) 在 L5 的落点。写频线读写与数据线升级的外部协议见 [IF-001（写频线码表协议）](../L4-system-design/L4-001-interfaces-and-domain-model.md#if-001) 与 [IF-003（数据线升级协议）](../L4-system-design/L4-001-interfaces-and-domain-model.md#if-003)，升级内部流程见 [L5-014（固件缆线升级）](L5-014-firmware-cable-update.md)；设置菜单与电台信息界面的布局见 [L5-009（应用界面、扫描与双守）](L5-009-app-screens-and-scan.md)；GPS 位置与校时条件见 [L5-011（位置、APRS 与业余卫星）](L5-011-position-aprs-and-satellite.md)。
 
 ## 2. 内部结构与详细设计单元
 
@@ -510,6 +510,7 @@ sequenceDiagram
 | L5-001 | 文档 | — | 1 | 2026-12-04 |
 | L5-009 | 文档 | — | 1 | 2026-12-04 |
 | L5-011 | 文档 | — | 1 | 2026-12-04 |
+| L5-014 | 文档 | — | 1 | 2026-12-04 |
 | PLN-028 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-030 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-031 | 细项 | L2-001 | 1 | 2026-12-04 |
