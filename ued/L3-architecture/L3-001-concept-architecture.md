@@ -8,7 +8,7 @@
 | 状态       | 初稿                           |
 | 作者       | 三恒移俗                       |
 | 创建日期   | 2026-12-04                     |
-| 最后更新   | 2026-12-04                     |
+| 最后更新   | 2026-12-05                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L2-001                         |
 | 所用术语   | 信道、VFO、热点、码表           |
@@ -218,7 +218,7 @@ graph TB
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)、[FR-005（码表与设置管理）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-005)、[FR-010（短信与最近通话）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-010)
 
-实现信道、VFO、接收、发射、双守、菜单、设置与各类信息界面。
+实现信道、VFO、接收、发射、双守、菜单、设置、收音机与各类信息界面。
 
 - 职责边界：描述界面内容与交互；通过框架申请定时器、压栈与重画，不直接调谐收信机
 - 通信方式：界面回调与框架事件；数据来自服务层只读接口
@@ -247,8 +247,9 @@ graph TB
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)、[FR-002（扫描与双守）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-002)、[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)、[FR-004（DMR 热点互通）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-004)、[FR-009（APRS 与业余卫星）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-009)
 - **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
 
-承担收发状态机、静噪与信号、工厂校准数据的读取与应用、VOX、APRS 信标、热点协议、GPS 解析与卫星过境。
+承担收发状态机、静噪与信号、工厂校准数据的读取与应用、VOX、APRS 信标、热点协议、GPS 解析、卫星过境与广播 FM 接收。
 
 - 职责边界：决定何时守听、发射与调谐；不直接操作按键或绘制界面
 - 通信方式：radio 任务周期调度；热点任务与串口/射频中断协作；界面请求经队列
@@ -381,9 +382,11 @@ Flash 随机读取与 LCD/外设访问会与音频采样、DMR 时隙处理争�
 | PLN-019 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-032 | 细项 | L2-001 | 1 | 2026-12-04 |
 | PLN-033 | 细项 | L2-001 | 1 | 2026-12-04 |
+| PLN-026 | 细项 | L2-001 | 1 | 2026-12-05 |
 
 ## 变更记录
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-05 | 三恒移俗 | CMP-004 与 CMP-006 补收音机界面与广播 FM 接收职责 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |
