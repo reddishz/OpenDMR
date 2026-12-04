@@ -828,7 +828,7 @@ OpenGD77 CPS 写入的码表不经转换即可使用。
 | 逐屏界面与扫描、APRS、短信细节 | `docs/ui-design.md` 与使用说明书有完整逐屏规格；L2-001 的界面需求曾指向 L5-001 | 已新增 L5-009 承接逐屏规格、扫描与双守；说明书改为只承担用户操作说明 | [L5-009](../L5-detailed-design/L5-009-app-screens-and-scan.md) | [PLN-023](#pln-023) |
 | 扫描同步等待与双守暂停 | 说明书为最多等 3 秒出声音、扫描时自动关闭双守；代码为 2 秒与扫描期间暂停 | 设计按代码编写 | [DDU-017](../L5-detailed-design/L5-009-app-screens-and-scan.md#ddu-017) / [DDU-018](../L5-detailed-design/L5-009-app-screens-and-scan.md#ddu-018) | [PLN-024](#pln-024) |
 | APRS 信标行为 | 说明书有完整调度、频率与 QSY 行为 | 已新增 L5-011 承接调度、频率、QSY、AFSK 与 DMR 两种通路 | [L5-011](../L5-detailed-design/L5-011-position-aprs-and-satellite.md) | [PLN-025](#pln-025) |
-| 模拟接收能力与广播 FM | FR-003 只列七种模式；说明书含 AM/USB/LSB 仅接收、108–137 MHz 仅接收与广播 FM 收音机 | 已新增 L5-010 承接 AM/USB/LSB 接收与信令；广播 FM 仍只有界面与硬件服务，需求未定 | [L5-010](../L5-detailed-design/L5-010-analog-path-and-signaling.md) | [PLN-026](#pln-026) |
+| 模拟接收能力与广播 FM | FR-003 只列七种模式；说明书含 AM/USB/LSB 仅接收、108–137 MHz 仅接收与广播 FM 收音机 | 已新增 L5-010 承接 AM/USB/LSB 接收与信令，L5-016 承接广播 FM 的接收、RDS、界面与呼叫打断；需求与产品承诺未定 | [L5-010](../L5-detailed-design/L5-010-analog-path-and-signaling.md) / [L5-016](../L5-detailed-design/L5-016-broadcast-fm-receiver.md) | [PLN-026](#pln-026) |
 | 卫星过境预测口径 | FR-009 写「不预测轨道，只使用写入的根数」；说明书要求过境时间表，实现按根数做轨道传播 | 已新增 L5-011 承接按根数传播与过境预测；FR-009 的措辞仍待澄清 | [L5-011](../L5-detailed-design/L5-011-position-aprs-and-satellite.md) | [PLN-027](#pln-027) |
 | GPS 校时与位置跟随 | 说明书为定位后自动校准时间 | 实现为有定位时校准，或从未设过有效时间时用模块时间校准；位置相差约 111 m 以上才跟随 | [DDU-023](../L5-detailed-design/L5-011-position-aprs-and-satellite.md#ddu-023) / [CON-012](../L5-detailed-design/L5-011-position-aprs-and-satellite.md#con-012) | [PLN-028](#pln-028) |
 | 卫星过境提醒 | 卫星界面源码注释称有 `SK2` 加左键的过境告警与提示音 | 实现没有告警、计时与提示音，说明书未提；设计不收录 | 待定 | [PLN-029](#pln-029) |
@@ -1383,7 +1383,7 @@ APRS 信标的发送行为只在说明书与代码中，ued 仅有 L1 场景、L
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-04
-- **最后修订日期**：2026-12-04
+- **最后修订日期**：2026-12-05
 - **优先级**：中
 - **预期落点**：FR、DDU
 - **落实情况**：未落实
@@ -1391,16 +1391,17 @@ APRS 信标的发送行为只在说明书与代码中，ued 仅有 L1 场景、L
 - **建议复审日期**：2026-12-18
 - **落实记录**：
   - 2026-12-04：新增 [L5-010（模拟收发与信令）](../L5-detailed-design/L5-010-analog-path-and-signaling.md)，DDU-020 至 DDU-022、FLW-005、RUL-013、CON-011、DEC-010 承接 FM 收发、AM/USB/LSB 仅接收、静噪、亚音、DTMF、MDC1200 与 VOX；广播 FM 未并入。
-- **出处**：模拟通路覆盖面核对（`docs/manual.md`、`ued/L2-requirements/L2-001-functional-and-quality-requirements.md`、`src/services/fm_broadcast.c`、`src/app/fm_radio.c`）
+  - 2026-12-05：新增 [L5-016（广播 FM 收音机）](../L5-detailed-design/L5-016-broadcast-fm-receiver.md)，DDU-043、DDU-044、FLW-013 承接广播接收、RDS、界面、保存与呼叫打断；需求与产品承诺仍待确认。
+- **出处**：模拟通路覆盖面核对（`docs/manual.md`、`ued/L2-requirements/L2-001-functional-and-quality-requirements.md`、`src/services/fm_broadcast.c`、`src/app/fm_radio.c`、`src/drivers/rda5807.c`）
 
 模拟能力在需求层没有完整落点，与说明书和实现存在口径差：
 
 - AM、USB、LSB：说明书与实现均为仅接收，静噪按信号强度判决，108–137 MHz 航空段也仅接收；FR-003 只列 FM、DMR、P25、NXDN、M17、YSF、D-STAR 七种模式，未写这三种接收模式与航空段限制。
-- 广播 FM 收音机：说明书与实现有独立界面、RDA5807 接收与 RDS，L3 的 ADR-002 只在音频路由中提及；没有对应 FR，L5-009 只承接界面入口，服务行为未入设计。
-- 设计落点：L5-010 已把 AM/USB/LSB 作为模拟接收通路定义，避免继续散落在说明书；广播 FM 暂不并入 L5-010，等需求定性。
+- 广播 FM 收音机：说明书与实现有独立界面、RDA5807 接收与 RDS，L3 的 ADR-002 只在音频路由中提及；没有对应 FR。L5-016 已按实现写入接收时序、RDS 解码、界面、自定义数据保存与呼叫打断，需求与产品承诺仍未定。
+- 设计落点：L5-010 已把 AM/USB/LSB 作为模拟接收通路定义；广播 FM 作为独立芯片通路落在 L5-016，不并入模拟收发芯片的 L5-010。
 
 - 当前不做的原因：新增模式会改变 FR-003 的产品口径；广播 FM 是否属于产品承诺也未定，需上游确认。
-- 重新考虑的条件：确认把 AM/USB/LSB 写入需求，或确认只作为说明书能力；确认广播 FM 保留后补 FR 与服务设计，或明确移除。
+- 重新考虑的条件：确认把 AM/USB/LSB 写入需求，或确认只作为说明书能力；确认广播 FM 保留后补 FR 与验收项，或明确移除。
 
 <a id="pln-027"></a>
 ### PLN-027：卫星过境预测口径
@@ -1726,5 +1727,5 @@ FR-009 的「不预测轨道，只使用写入的根数」与说明书、实现�
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
-| 1 | 2026-12-05 | 三恒移俗 | 补入按键映射迁移项 PLN-034，PLN-031 收窄为 PIN、锁屏与接收省电 |
+| 1 | 2026-12-05 | 三恒移俗 | PLN-026 补广播 FM 落点 L5-016；补入按键映射迁移项 PLN-034，PLN-031 收窄为 PIN、锁屏与接收省电 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |
