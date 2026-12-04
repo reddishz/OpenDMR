@@ -66,6 +66,7 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)
+- **来源**：[PLN-002（DMR 软件发射路径与资料一致性）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-002)
 
 直通模式下由软件接收机解调鉴频输出并按突发解码，软件发射经物理层 FIFO 组装突发；HR_C7000 引擎在软件发射关闭或中继唤醒时接管。
 
@@ -142,6 +143,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **复杂度**：O(1) 每突发
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
+- **来源**：[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)
 
 按 60 ms 突发节奏把编码帧组装为发射队列，并在欠载时保持时隙对齐。
 
@@ -198,6 +200,7 @@ DMR 的收发节奏与音频功放启动时间由标准与硬件决定，固件�
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)
+- **来源**：[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)
 
 发射只发一个话音头、第二个编码帧就绪即开射频；接收在通话开始即开功放，攒够少量帧与 25 ms 余量即起播。
 
@@ -225,6 +228,8 @@ DMR 的收发节奏与音频功放启动时间由标准与硬件决定，固件�
 | FR-003 | 细项 | L2-001 | 1 | 2026-12-04 |
 | NFR-001 | 细项 | L2-001 | 1 | 2026-12-04 |
 | REF-004 | 细项 | REF-004 | 1 | 2026-12-04 |
+| PLN-002 | 细项 | L2-001 | 1 | 2026-12-04 |
+| PLN-009 | 细项 | L2-001 | 1 | 2026-12-04 |
 
 ## 变更记录
 
