@@ -57,7 +57,7 @@
 
 ## 1. 设计目标
 
-本稿定义 FM 收发、AM/USB/LSB 仅接收、静噪、亚音、发射信令与声控的内部结构与行为，补齐 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006) 在 L5 的落点。数字制式的收发见各制式 L5 文档；界面布局见 [L5-009（应用界面、扫描与双守）](L5-009-app-screens-and-scan.md)；FM 音频旁路基带的决策见 [ADR-002（FM 音频旁路 HR_C7000 基带）](../L3-architecture/ADR-002-fm-audio-bypasses-hr-c7000-baseband.md)。
+本稿定义 FM 收发、AM 仅接收、USB/LSB 接收与受控测试发射、静噪、亚音、发射信令与声控的内部结构与行为，补齐 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006) 在 L5 的落点。数字制式的收发见各制式 L5 文档；界面布局见 [L5-009（应用界面、扫描与双守）](L5-009-app-screens-and-scan.md)；FM 音频旁路基带的决策见 [ADR-002（FM 音频旁路 HR_C7000 基带）](../L3-architecture/ADR-002-fm-audio-bypasses-hr-c7000-baseband.md)。
 
 ## 2. 内部结构与详细设计单元
 
@@ -88,11 +88,12 @@ classDiagram
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-04
-- **最后修订日期**：2026-12-04
+- **最后修订日期**：2026-12-20
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
 - **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
+- **来源**：[PLN-039（宽频接收与 SSB 发射测试选项口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-039)
 
 模拟接收按信道模式选择解调，按噪声或信号强度判决静噪，并在 FM 上叠加亚音门控与监听。
 
@@ -102,7 +103,8 @@ classDiagram
 
 | 项 | 契约 |
 |----|------|
-| 模式 | FM 可收发；AM、USB、LSB 仅接收；FM 宽带 25 kHz、窄带 12.5 kHz；AM 12.5 kHz；SSB 6.25 kHz |
+| 模式 | FM 可收发；AM 仅接收；USB/LSB 默认仅接收，设置中的 SSB 发射测试开启时可发射；FM 宽带 25 kHz、窄带 12.5 kHz；AM 12.5 kHz；SSB 6.25 kHz |
+| 宽频接收 | 收信机可调谐并守听 16 至 137、180 至 200、520 至 628 MHz 的仅收范围；发射频段与发射限制不因此放宽 |
 | 调谐 | USB、LSB 每格 100 Hz，其余模式按 VFO 步进 |
 | 静噪来源 | 信道静噪为 0 时用该频段默认值；1 表示 0%（常开）；2 至 21 对应 5% 一级 |
 | FM 判决 | 噪声低于门限打开，高于门限 3 格关闭；门限为 70 减去（级数减 1）乘 3 |
@@ -112,7 +114,7 @@ classDiagram
 | 监听 | 仅模拟模式可用；FM 忽略噪声与亚音，AM/SSB 用 0 门限；换信道或频率、按 PTT、开始扫描时自动关闭；双守时只作用于选中路 |
 | 信号显示 | 最近 10 次读数取平均，变化达到 2 格才更新；dBm 为读数减 177（VHF 与 220 MHz）或减 167（UHF） |
 | 接收提示音 | 扬声器打开时响起始音；载波消失 150 ms 后响结束音，期间出现新载波则两者都取消；扫描期间或提示音设为静音时不出 |
-| 音频路由 | 模拟模式音频开关拉高，扬声器由射频芯片音频输出直接驱动；话筒按模式接到射频芯片；见 ADR-002 |
+| 音频路由 | FM/AM 音频开关拉高，扬声器由射频芯片音频输出直接驱动；USB/LSB 经 CPU 基带录音解调，约 20 ms 延迟后播放；话筒按模式接到射频芯片，FM 旁路见 ADR-002 |
 
 - 依赖边界：只依赖射频芯片接口、工厂校准与只读设置；不访问界面、不写码表
 
@@ -122,15 +124,16 @@ classDiagram
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-04
-- **最后修订日期**：2026-12-04
+- **最后修订日期**：2026-12-20
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
 - **来源**：[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)
 - **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
+- **来源**：[PLN-039（宽频接收与 SSB 发射测试选项口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-039)
 
 模拟发射只支持 FM；PTT 按下后按信道功率与带宽开射频，松开时依次结束信令、尾音与载波。
 
-- 职责范围：发射许可复核、功率与音频通路、开始与结束信令、DTMF 序列、MDC1200、尾音、VOX 与 PTT 锁定
+- 职责范围：发射许可复核、功率与音频通路、FM 信令、SSB 测试发射、DTMF 序列、MDC1200、尾音、VOX 与 PTT 锁定
 - 不适用范围：不定义数字制式发射、不定义 PTT 界面与计时显示、不写码表
 - 发射许可：本表细化 [RUL-001（发射许可判定）](../L2-requirements/L2-001-functional-and-quality-requirements.md#rul-001) 在 FM 模拟通路上的具体判定。
 
@@ -139,8 +142,8 @@ classDiagram
 | 射频 | 射频芯片未锁定 |
 | 频道 | 无有效频道 |
 | 只收 | 信道标记为仅接收 |
-| 模式 | AM、USB、LSB 不能发射 |
-| 频率 | 不在 108–520 MHz 的硬件频段，或落在 108–136.9975 MHz 航空接收段 |
+| 模式 | AM 不能发射；USB、LSB 仅在设置「SSB发射」打开时可发射（默认每次开机关闭，属测试功能，另一边带抑制尚未达标）；其它模拟/数字模式按各自文档 |
+| 频率 | 不在 108–520 MHz 的硬件频段，或落在 108–136.9975 MHz 航空接收段；宽频接收段 16–137、180–200、520–628 MHz 一律不得发射 |
 | 区域限制 | 启用业余频段限制时，不在 144–148、222–225 或 420–450 MHz |
 
 - 功率与通路：
@@ -150,7 +153,7 @@ classDiagram
 | 功率级 | 50 mW、500 mW、1 W、2 W、3 W、4 W、5 W、7 W、10 W、用户值 |
 | 功率来源 | 信道或 VFO 自带值，缺省用设置中的默认功率 |
 | 驱动 | 由 [DDU-034（校准值的射频应用）](L5-013-factory-calibration-and-rf-parameters.md#ddu-034) 给出的低、中、高三档驱动按功率平方根插值，用户值直接取驱动字；结果限制在 0 至 4095 |
-| 音频 | 话筒增益为 FM 单独设置（0 至 31，原厂默认 26）；话筒接射频芯片，不经过基带 codec |
+| 音频 | FM 话筒增益单独设置（0 至 31，原厂默认 26），话筒接射频芯片不经过基带 codec；SSB 测试发射使用基带通路与独立话筒增益 |
 
 - 发射时序：
   1. 关闭静噪与接收提示音，点亮红色发射指示
@@ -195,6 +198,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
+- **来源**：[PLN-039（宽频接收与 SSB 发射测试选项口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-039)
 
 亚音以统一编码表示，接收检测由射频芯片完成，发送与尾音由发射通路编排，亚音扫描在 VFO 上逐一试听。
 
@@ -317,10 +321,11 @@ FM 以信道噪声判决静噪；AM 与 SSB 改用信号强度，并对短暂衰
 | RUL-001 | 细项 | L2-001 | 1 | 2026-12-04 |
 | L5-009 | 文档 | — | 1 | 2026-12-04 |
 | PLN-026 | 细项 | L2-001 | 1 | 2026-12-04 |
+| PLN-039 | 细项 | L2-001 | 1 | 2026-12-20 |
 
 ## 变更记录
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
-| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文；补宽频接收范围、USB/LSB CPU 接收延迟与 SSB 测试发射开关 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |
