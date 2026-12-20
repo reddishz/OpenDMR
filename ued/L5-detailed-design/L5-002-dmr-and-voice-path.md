@@ -8,7 +8,7 @@
 | 状态       | 初稿                           |
 | 作者       | 三恒移俗                       |
 | 创建日期   | 2026-12-04                     |
-| 最后更新   | 2026-12-04                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L3-001、L4-001                 |
 | 所用术语   | 实时路径、语音欠载、信道         |
@@ -67,8 +67,8 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-007（DMR 引擎与声码器）](../L3-architecture/L3-001-concept-architecture.md#cmp-007)
-- **来源**：[PLN-002（DMR 软件发射路径与资料一致性）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-002)
-- **来源**：[PLN-013（DMR 中继唤醒归属更正）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-013)
+- **来源**：~~[PLN-002（DMR 软件发射路径与资料一致性）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-002)~~（已废弃）
+- **来源**：~~[PLN-013（DMR 中继唤醒归属更正）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-013)~~（已废弃）
 - **来源**：[PLN-014（DMR 热点模式例外补入）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-014)
 
 直通模式下由软件接收机解调鉴频输出并按突发解码，软件发射经物理层 FIFO 组装突发；软件发射关闭时由 HR_C7000 引擎接管。中继模式下唤醒由软件发送，唤醒成功后仍由软件发射；USB 热点模式下软件 DMR 不启用，收发由引擎承担，与普通软件 DMR 路径互斥。
@@ -97,7 +97,7 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-008（数字语音播放）](../L3-architecture/L3-001-concept-architecture.md#cmp-008)
-- **来源**：[PLN-019（数字语音播放归属待确认）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-019)
+- **来源**：~~[PLN-019（数字语音播放归属待确认）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-019)~~（已废弃）
 
 为数字模式提供统一的放音准备、帧队列与起播判定，使功放启动与首帧到达并行。
 
@@ -149,7 +149,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **复杂度**：O(1) 每突发
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
-- **来源**：[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)
+- **来源**：~~[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)~~（已废弃）
 
 按 60 ms 突发节奏把编码帧组装为发射队列，并在欠载时保持时隙对齐。
 
@@ -207,7 +207,7 @@ DMR 的收发节奏与音频功放启动时间由标准与硬件决定，固件�
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)
-- **来源**：[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)
+- **来源**：~~[PLN-009（DMR 语音起播与发射时点变更）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-009)~~（已废弃）
 
 发射只发一个话音头、第二个编码帧就绪即开射频；接收在通话开始即开功放，按制式攒够少量帧并留 10–40 ms 余量即起播。
 
@@ -247,4 +247,5 @@ DMR 的收发节奏与音频功放启动时间由标准与硬件决定，固件�
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

@@ -8,7 +8,7 @@
 | 状态       | 初稿                                   |
 | 作者       | 三恒移俗                               |
 | 创建日期   | 2026-12-05                             |
-| 最后更新   | 2026-12-05                             |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L3-001、L4-001、L5-001、L5-009、L5-010、L5-015 |
 | 所用术语   | 信道、按键映射                          |
@@ -33,7 +33,7 @@
 
 ## 1. 设计目标
 
-本稿定义广播 FM 接收芯片的启停与时序、调谐与搜台、RDS 解码口径，以及收音机界面的布局、按键、保存与呼叫打断行为，补齐 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006) 在广播波段的 L5 落点。信道模拟话音收发见 [L5-010（模拟收发与信令）](L5-010-analog-path-and-signaling.md)；界面框架见 [L5-001（界面框架与交互）](L5-001-ui-framework.md)；按键绑定见 [L5-015（按键映射与快捷操作）](L5-015-keymap-and-shortcuts.md)。广播 FM 是否作为产品承诺仍未确认，见 [PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)。
+本稿定义广播 FM 接收芯片的启停与时序、调谐与搜台、RDS 解码口径，以及收音机界面的布局、按键、保存与呼叫打断行为，补齐 [CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006) 在广播波段的 L5 落点。信道模拟话音收发见 [L5-010（模拟收发与信令）](L5-010-analog-path-and-signaling.md)；界面框架见 [L5-001（界面框架与交互）](L5-001-ui-framework.md)；按键绑定见 [L5-015（按键映射与快捷操作）](L5-015-keymap-and-shortcuts.md)。广播 FM 是否作为产品承诺仍未确认，见 ~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）。
 
 ## 2. 内部结构与详细设计单元
 
@@ -68,7 +68,7 @@ classDiagram
 - **最后修订日期**：2026-12-05
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[DDU-044（收音机界面）](#ddu-044)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 接收芯片由界面控制启停；调谐、搜台与静音都只改控制字，状态与 RDS 由界面定时读取。
 
@@ -110,7 +110,7 @@ RDS 解码：
 - **来源**：[CMP-004（应用界面与菜单）](../L3-architecture/L3-001-concept-architecture.md#cmp-004)
 - **来源**：[DDU-019（信息与工具界面）](L5-009-app-screens-and-scan.md#ddu-019)
 - **来源**：[DDU-043（广播 FM 接收）](#ddu-043)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 收音机界面显示频率、台名、信号、刻度、文本与立体声，按键负责步进、搜台、数字输入与静噪。
 
@@ -145,7 +145,7 @@ RDS 解码：
 - **最后修订日期**：2026-12-05
 - **来源**：[DDU-043（广播 FM 接收）](#ddu-043)
 - **来源**：[DDU-044（收音机界面）](#ddu-044)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 信道优先：收音机播放时收到呼叫，界面让位并把接收机暂停；信道安静后自动回到收音机，用户中途操作则关闭收音机。
 
@@ -189,4 +189,5 @@ RDS 解码：
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-05 | 三恒移俗 | 初稿创建 |

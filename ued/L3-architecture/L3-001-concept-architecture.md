@@ -8,7 +8,7 @@
 | 状态       | 初稿                           |
 | 作者       | 三恒移俗                       |
 | 创建日期   | 2026-12-04                     |
-| 最后更新   | 2026-12-05                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L2-001                         |
 | 所用术语   | 信道、VFO、热点、码表           |
@@ -231,7 +231,7 @@ graph TB
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-005（码表与设置管理）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-005)、[FR-007（固件升级与恢复）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-007)、[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 承担输入扫描、电源与看门狗、系统时间、设置与码表、电池、写频线链路、数据线升级与空闲管理。
 
@@ -246,8 +246,8 @@ graph TB
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)、[FR-002（扫描与双守）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-002)、[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)、[FR-004（DMR 热点互通）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-004)、[FR-009（APRS 与业余卫星）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-009)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 承担收发状态机、静噪与信号、工厂校准数据的读取与应用、VOX、APRS 信标、热点协议、GPS 解析、卫星过境与广播 FM 接收。
 
@@ -260,10 +260,10 @@ graph TB
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-04
-- **最后修订日期**：2026-12-04
+- **最后修订日期**：2026-12-20
 - **满足需求**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)、[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)
 
-DMR 直通以软件接收机与软件发射为主，仅软件发射关闭时由 HR_C7000 引擎接管；中继唤醒与唤醒后的发射均由软件完成。声码器按制式提供对应编解码：DMR、NXDN、YSF 使用 AMBE+2 兼容实现，P25 使用 IMBE，M17 使用 Codec 2，D-STAR 使用 AMBE 3600x2400。
+DMR 直通以软件接收机与软件发射为主，仅软件发射关闭时由 HR_C7000 引擎接管；中继唤醒与唤醒后的发射均由软件完成。声码器按制式提供对应编解码：DMR、NXDN（NXDN48/NXDN96）与 YSF DN 使用 AMBE+2 兼容实现，P25 与 YSF VW 使用 IMBE，M17 使用 Codec 2，D-STAR 使用 AMBE 3600x2400。
 
 组件名中的“声码器”指各制式所需声码器实现的集合；其他制式只使用声码器部分，不依赖 DMR 协议引擎。
 
@@ -278,7 +278,7 @@ DMR 直通以软件接收机与软件发射为主，仅软件发射关闭时由 
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **满足需求**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)、[NFR-001（语音端到端延迟）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-001)、[NFR-002（通话连续性）](../L2-requirements/L2-001-functional-and-quality-requirements.md#nfr-002)
-- **来源**：[PLN-019（数字语音播放归属待确认）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-019)
+- **来源**：~~[PLN-019（数字语音播放归属待确认）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-019)~~（已废弃）
 
 为所有数字制式提供统一的放音准备、帧队列与起播判定，使功放启动与首帧到达并行。
 
@@ -293,7 +293,7 @@ DMR 直通以软件接收机与软件发射为主，仅软件发射关闭时由 
 | FM 音频路由 | 旁路 HR_C7000 基带，直连 FD6818 | 经基带编解码 | 基带路径把总线与 GPS 干扰带入音频 | ADR-002 |
 | 内存策略 | 静态分配 | 堆分配 | RAM 余量小，运行期碎片不可接受 | — |
 | DMR 直通收发 | 软件接收机 + 软件发射，引擎回退 | 全部由 HR_C7000 引擎处理 | 时序可观测可调，且与 NXDN/M17/P25 共用记录与物理层通路 | — |
-| 声码器 | 自研 AMBE+2 兼容实现 | 原厂编解码器；外部库 | 原厂不可用，外部库许可与专利不清 | — |
+| 声码器 | 自研 AMBE+2 兼容与 IMBE 实现 | 原厂编解码器；外部库 | 原厂不可用，外部库许可与专利不清 | — |
 
 ## 5. 数据架构概要
 
@@ -388,5 +388,6 @@ Flash 随机读取与 LCD/外设访问会与音频采样、DMR 时隙处理争�
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | CMP-007 声码器按制式写明 YSF DN 用 AMBE+2、YSF VW 用 IMBE；已废弃 PLN 的来源引用按废弃流程标注 |
 | 1 | 2026-12-05 | 三恒移俗 | CMP-004 与 CMP-006 补收音机界面与广播 FM 接收职责 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

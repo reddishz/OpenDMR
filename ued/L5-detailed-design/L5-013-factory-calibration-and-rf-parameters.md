@@ -8,7 +8,7 @@
 | 状态       | 初稿                                           |
 | 作者       | 三恒移俗                                       |
 | 创建日期   | 2026-12-04                                     |
-| 最后更新   | 2026-12-04                                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                                    |
 | 关联文档   | L2-001、L3-001、L4-001、L5-009、L5-010、L5-012  |
 | 所用术语   | 信道                                           |
@@ -59,7 +59,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[REF-003（硬件与校准资料）](../references/REF-003-hardware-and-calibration.md)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 启动时在数据 Flash 的原厂区找校准表，读入内存并维护一份窗口内副本；原厂表缺失时依次使用副本与缺省表。
 
@@ -128,7 +128,7 @@ classDiagram
 - **来源**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](#ddu-033)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 校准值只在启动时读入内存，按当前频率选择频段与相邻校准点，再写入射频或基带寄存器。
 
@@ -171,7 +171,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](#ddu-033)
 - **来源**：[DDU-034（校准值的射频应用）](#ddu-034)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 射频服务启动时先确定校准来源，再允许收发使用校准值。
 
@@ -197,7 +197,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](#ddu-033)
 - **来源**：[DDU-034（校准值的射频应用）](#ddu-034)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 - 优先级：原厂扇区高于副本，副本高于缺省表；原厂表恢复后下次启动立即重新优先。
 - 有效性：扇区形状、末字节与两组首频点必须同时满足；任一不满足即不是可用校准表。
@@ -219,7 +219,7 @@ classDiagram
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](#ddu-033)
 - **来源**：[DDU-034（校准值的射频应用）](#ddu-034)
 - **来源**：[CON-013（数据 Flash 分区与保留块）](L5-012-system-services-and-power.md#con-013)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 原厂校准扇区在任何运行路径上都不得写入；副本只由校准服务维护，写码表与升级不得破坏。
 
@@ -236,7 +236,7 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](#ddu-033)
-- **来源**：[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)
+- **来源**：~~[PLN-032（工厂校准的组件归属、插值口径与频段落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-032)~~（已废弃）
 
 校准源按原厂、副本、缺省三级选择，原厂表始终优先。
 
@@ -288,4 +288,5 @@ classDiagram
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

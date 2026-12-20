@@ -8,7 +8,7 @@
 | 状态       | 初稿                                           |
 | 作者       | 三恒移俗                                       |
 | 创建日期   | 2026-12-04                                     |
-| 最后更新   | 2026-12-04                                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                                    |
 | 关联文档   | L2-001、L3-001、L4-001、L5-012、L5-013          |
 | 所用术语   | 看门狗、码表                                   |
@@ -75,7 +75,7 @@ classDiagram
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
 - **来源**：[IF-003（数据线升级协议）](../L4-system-design/L4-001-interfaces-and-domain-model.md#if-003)
 - **来源**：[FR-007（固件升级与恢复）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-007)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 固件内保留一段最小装载器：接受升级请求，停机并把电脑送来的升级程序装入 RAM 更新区，再跳转过去。
 
@@ -111,7 +111,7 @@ classDiagram
 - **来源**：[FR-007（固件升级与恢复）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-007)
 - **来源**：[DDU-035（固件装载器）](#ddu-035)
 - **来源**：[DDU-031（看门狗与复位记录）](L5-012-system-services-and-power.md#ddu-031)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 升级程序全部在 RAM 更新区运行：按电脑的请求比较、擦写并读回程序 Flash，画进度，协商速率，最后复位。
 
@@ -147,7 +147,7 @@ classDiagram
 - **来源**：[DDU-035（固件装载器）](#ddu-035)
 - **来源**：[DDU-036（升级程序与程序 Flash 写入）](#ddu-036)
 - **来源**：[FR-007（固件升级与恢复）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-007)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 电脑工具从运行中的固件进入装载器，送入升级程序，再逐扇区比较、写入、复核并复位。
 
@@ -177,7 +177,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-036（升级程序与程序 Flash 写入）](#ddu-036)
 - **来源**：[CON-015（程序 Flash 升级区与引导程序不可写）](#con-015)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 - 写入范围：写入地址落在程序 Flash 的 0xC000 至 0xFFFFF，按 4 KB 扇区对齐；引导程序区 0 至 0xBFFF 不在任何升级请求内。
 - 镜像准入：镜像可带 256 字节 `BFUV32-V2` 头；必须含装载器标识；补齐后不得越过 0x100000；否则工具拒写。
@@ -199,7 +199,7 @@ classDiagram
 - **来源**：[DDU-035（固件装载器）](#ddu-035)
 - **来源**：[DDU-036（升级程序与程序 Flash 写入）](#ddu-036)
 - **来源**：[CON-014（原厂校准扇区只读与副本保留）](L5-013-factory-calibration-and-rf-parameters.md#con-014)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 升级只能改程序 Flash 的应用区；引导程序、数据 Flash 与工厂校准在任何升级路径上都不得写入。
 
@@ -217,7 +217,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-035（固件装载器）](#ddu-035)
 - **来源**：[DDU-036（升级程序与程序 Flash 写入）](#ddu-036)
-- **来源**：[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)
+- **来源**：~~[PLN-033（固件升级的起始速率、耗时与两级装载口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-033)~~（已废弃）
 
 升级分成固件内的小装载器与每次上传的 RAM 升级程序，写入逻辑可以随工具更新，固件只保留稳定的入口。
 
@@ -269,4 +269,5 @@ classDiagram
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

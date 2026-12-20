@@ -8,7 +8,7 @@
 | 状态       | 初稿                           |
 | 作者       | 三恒移俗                       |
 | 创建日期   | 2026-12-04                     |
-| 最后更新   | 2026-12-04                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L3-001、L4-001、L5-009         |
 | 所用术语   | 信道、码表                     |
@@ -103,7 +103,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
-- **来源**：[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)
+- **来源**：~~[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)~~（已废弃）
 
 GPS 与北斗模块按 NMEA 语句提供定位、时间与卫星信息，服务把结果保存为本机位置与时钟，供界面、APRS、卫星与显示类功能共用。
 
@@ -133,7 +133,7 @@ GPS 与北斗模块按 NMEA 语句提供定位、时间与卫星信息，服务�
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-009（APRS 与业余卫星）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-009)
-- **来源**：[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)
+- **来源**：~~[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)~~（已废弃）
 
 按 APRS 配置组出 AX.25 位置报文，按模式调度，经 AFSK 或 DMR 数据突发发出。
 
@@ -169,8 +169,8 @@ GPS 与北斗模块按 NMEA 语句提供定位、时间与卫星信息，服务�
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-009（APRS 与业余卫星）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-009)
-- **来源**：[PLN-027（卫星过境预测口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-027)
-- **来源**：[PLN-029（卫星过境提醒残留）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-029)
+- **来源**：~~[PLN-027（卫星过境预测口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-027)~~（已废弃）
+- **来源**：~~[PLN-029（卫星过境提醒残留）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-029)~~（已废弃）
 
 按 CPS 写入的轨道根数推算卫星位置、未来过境与多普勒修正频率，供过境界面调谐。
 
@@ -203,7 +203,7 @@ GPS 与北斗模块按 NMEA 语句提供定位、时间与卫星信息，服务�
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-024（APRS 信标服务）](#ddu-024)
-- **来源**：[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)
+- **来源**：~~[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)~~（已废弃）
 
 从触发到提示：检查模式与信道，取位置，组帧，选择通路，等信道空闲后发送，再按结果更新调度。
 
@@ -272,7 +272,7 @@ sequenceDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[FLW-006（APRS 信标发送流程）](#flw-006)
-- **来源**：[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)
+- **来源**：~~[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)~~（已废弃）
 
 信标只在配置、位置、频率与信道状态都满足时发送；忙时只让自动与智能重试。
 
@@ -299,7 +299,7 @@ sequenceDiagram
 - **取值范围**：位置以 1/100000 度定点保存，未设置为专用标记；GPS 读数为 1/10000 度；时间以 UTC 秒保存
 - **来源**：[DDU-023（GPS 接收与位置时间服务）](#ddu-023)
 - **来源**：[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
-- **来源**：[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)
+- **来源**：~~[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)~~（已废弃）
 
 本机位置与时钟是全系统唯一基准，GPS、手动输入与界面读取都经由它。
 
@@ -315,7 +315,7 @@ sequenceDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-024（APRS 信标服务）](#ddu-024)
-- **来源**：[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)
+- **来源**：~~[PLN-025（APRS 信标行为未入 L5）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-025)~~（已废弃）
 
 默认用 FM AFSK 发信标，DMR 信道可选 LRRP 数据报告，二者可同时启用；卫星信标固定走 AFSK。
 
@@ -354,4 +354,5 @@ sequenceDiagram
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

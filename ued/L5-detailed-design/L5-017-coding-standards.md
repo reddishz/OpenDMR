@@ -8,7 +8,7 @@
 | 状态       | 初稿                                   |
 | 作者       | 三恒移俗                               |
 | 创建日期   | 2026-12-05                             |
-| 最后更新   | 2026-12-05                             |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.50                          |
 | 关联文档   | L2-001、L3-001、L5-002、ADR-001 |
 | 所用术语   | 实时路径                               |
@@ -36,7 +36,7 @@
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
 - **来源**：[PRN-001（分层单向依赖）](../L3-architecture/L3-001-concept-architecture.md#prn-001)
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 固件代码按层组织，文件边界与对外接口必须能独立识别。
 
@@ -83,7 +83,7 @@
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
 - **来源**：[PRN-001（分层单向依赖）](../L3-architecture/L3-001-concept-architecture.md#prn-001)
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 标识符必须能从名字看出所属模块、用途与单位，避免同名与歧义。
 
@@ -115,7 +115,7 @@
 - **创建日期**：2026-12-05
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 对外数据、协议字段、寄存器值与持久化结构必须使用明确宽度的类型。
 
@@ -137,7 +137,7 @@
 - **创建日期**：2026-12-05
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 引脚、寄存器位、时间常数与数组边界必须以有名字的常量表达。
 
@@ -159,7 +159,7 @@
 - **创建日期**：2026-12-05
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 供调试工具读取的状态可以突破“全局变量尽量不用”的限制，但必须可识别、可解释。
 
@@ -304,7 +304,7 @@ FreeRTOS、移植与启动代码保持上游原名与原格式，不套用本稿
 - **最后修订日期**：2026-12-05
 - **取值范围**：根 `LICENSE`；OpenGD77 / OpenDM32 的 BSD 式许可（第 4 条禁止商用）；FreeRTOS MIT；字体 SIL OFL 1.1
 - **出处**：根 `LICENSE`、`src/dmr/hr_c7000.c`、`src/services/hotspot.c`、`src/freertos/`、`tools/fonts/ttf/`
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 第三方代码与搬入代码的版权、许可与来源说明是再分发硬边界，不得删除、改写或重许可。
 
@@ -331,7 +331,7 @@ FreeRTOS、移植与启动代码保持上游原名与原格式，不套用本稿
 - **创建日期**：2026-12-05
 - **最后修订日期**：2026-12-05
 - **出处**：`docs/coding-style.md`
-- **来源**：[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)
+- **来源**：~~[PLN-035（编码风格与工程约定的 ued 边界）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-035)~~（已废弃）
 
 注释必须让后来者知道代码从哪里来、受什么硬件约束、哪些结论来自实测。
 
@@ -391,4 +391,5 @@ FreeRTOS、移植与启动代码保持上游原名与原格式，不套用本稿
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-05 | 三恒移俗 | 初稿创建；承接 docs/coding-style.md 的设计相关规则，落为 RUL-020 至 RUL-031 与 CON-017 |

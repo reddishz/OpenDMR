@@ -8,7 +8,7 @@
 | 状态       | 初稿                                   |
 | 作者       | 三恒移俗                               |
 | 创建日期   | 2026-12-04                             |
-| 最后更新   | 2026-12-04                             |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                                  |
 | 关联文档   | L3-001、L4-001、L5-009、ADR-002        |
 | 所用术语   | 信道、码表                              |
@@ -92,7 +92,7 @@ classDiagram
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 模拟接收按信道模式选择解调，按噪声或信号强度判决静噪，并在 FM 上叠加亚音门控与监听。
 
@@ -126,7 +126,7 @@ classDiagram
 - **来源**：[CMP-006（无线电与网络服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-006)
 - **来源**：[FR-003（多制式语音通信）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-003)
 - **来源**：[ACT-002（键控发射）](../L4-system-design/L4-001-interfaces-and-domain-model.md#act-002)
-- **来源**：[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)
+- **来源**：~~[PLN-026（模拟接收能力与广播 FM 的需求与设计落点）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-026)~~（已废弃）
 
 模拟发射只支持 FM；PTT 按下后按信道功率与带宽开射频，松开时依次结束信令、尾音与载波。
 
@@ -322,4 +322,5 @@ FM 以信道噪声判决静噪；AM 与 SSB 改用信号强度，并对短暂衰
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

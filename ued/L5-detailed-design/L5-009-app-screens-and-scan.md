@@ -8,7 +8,7 @@
 | 状态       | 初稿                           |
 | 作者       | 三恒移俗                       |
 | 创建日期   | 2026-12-04                     |
-| 最后更新   | 2026-12-05                     |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                          |
 | 关联文档   | L3-001、L4-001、L5-001、L5-012、L5-015、L5-016 |
 | 所用术语   | 信道、VFO、主叫、双守、扫描    |
@@ -27,7 +27,7 @@
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[FR-001（信道与 VFO 收发）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-001)
-- **来源**：[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)
+- **来源**：~~[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)~~（已废弃）
 
 信道与 VFO 是常驻栈底的两个主界面，负责待机显示、切换收发对象，并为框架提供当前频道。
 
@@ -83,8 +83,8 @@
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[FR-002（扫描与双守）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-002)
-- **来源**：[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)
-- **来源**：[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)
+- **来源**：~~[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)~~（已废弃）
+- **来源**：~~[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)~~（已废弃）
 
 双守是在主界面之上多守一路：选中的一路就是栈底主界面，另一路独立保存。
 
@@ -111,8 +111,8 @@
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[FR-002（扫描与双守）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-002)
-- **来源**：[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)
-- **来源**：[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)
+- **来源**：~~[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)~~（已废弃）
+- **来源**：~~[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)~~（已废弃）
 
 扫描由界面按固定节拍推进，在载波、同步或语音出现处停留。
 
@@ -139,7 +139,7 @@
 - **来源**：[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
 - **来源**：[FR-009（APRS 与业余卫星）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-009)
 - **来源**：[FR-010（短信与最近通话）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-010)
-- **来源**：[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)
+- **来源**：~~[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)~~（已废弃）
 - **来源**：[DDU-033（工厂校准表、副本与只读界面）](L5-013-factory-calibration-and-rf-parameters.md#ddu-033)
 
 信息类界面按同一列表与表单构件组织，数据来自服务层只读接口。
@@ -166,7 +166,7 @@
 - **最后修订日期**：2026-12-05
 - **来源**：[CMP-004（应用界面与菜单）](../L3-architecture/L3-001-concept-architecture.md#cmp-004)
 - **来源**：[DDU-028（本机 PIN 与访问限制）](L5-012-system-services-and-power.md#ddu-028)
-- **来源**：[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)
+- **来源**：~~[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)~~（已废弃）
 
 PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复用同一页，用星号显示已输入的位数。
 
@@ -193,11 +193,11 @@ PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复�
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-05
-- **最后修订日期**：2026-12-05
+- **最后修订日期**：2026-12-20
 - **来源**：[CMP-004（应用界面与菜单）](../L3-architecture/L3-001-concept-architecture.md#cmp-004)
 - **来源**：[DDU-028（本机 PIN 与访问限制）](L5-012-system-services-and-power.md#ddu-028)
-- **来源**：[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)
-- **来源**：[PLN-034（按键映射、快捷键与固定组合键的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-034)
+- **来源**：~~[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)~~（已废弃）
+- **来源**：~~[PLN-034（按键映射、快捷键与固定组合键的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-034)~~（已废弃）
 
 锁屏分两种呈现：未设锁屏 PIN 时只在按键后弹提示气泡；设了锁屏 PIN 时显示常驻锁屏页。
 
@@ -209,7 +209,7 @@ PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复�
 | 锁定时机 | 手动锁定、自动锁定与开机时锁屏 PIN 生效三种；锁定会回到主界面；写频或升级通道在 2 秒内有活动时拒绝锁定并响错误音 |
 | 过滤 | 锁定期间按键、侧键与旋钮都被拦截；手动锁定只锁键盘并保持 PTT 原锁态，自动锁定同时锁 PTT；锁屏 PIN 生效时 PTT 必锁 |
 | 解锁键 | 锁定界面只放行按键映射中的解锁动作，默认 `SK1 + #`；设了锁屏 PIN 时先进入 PIN 输入，未设时直接解锁 |
-| 提示气泡 | 未设锁屏 PIN 时，非侧键的任意键按下弹出「已锁定，`SK1 + #` 解锁」气泡约 1.5 秒；侧键单按不弹；状态栏显示琥珀色锁头 |
+| 提示气泡 | 未设锁屏 PIN 时，非侧键的任意键按下弹出「已锁定，<当前解锁键> 解锁」气泡约 1.5 秒，键名跟随解锁动作绑定，默认 `SK1 + #`；侧键单按不弹；状态栏显示琥珀色锁头 |
 | 常驻锁屏页 | 设了锁屏 PIN 时显示时间、已锁定与「按任意键解锁」，每 5 秒刷新时间；不显示状态栏与信道 |
 | 任意键 | 常驻锁屏页上按非 PTT、非侧键的任意键进入 PIN 输入，若按键是数字则作为第一位；PTT 只保持锁屏页；侧键单按不动作 |
 | 接收与 VOX | 锁屏期间接收照常，VOX 不触发发射；设了锁屏 PIN 且未设开机 PIN 时，开机即处于锁定 |
@@ -225,10 +225,10 @@ PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复�
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-12-05
-- **最后修订日期**：2026-12-05
+- **最后修订日期**：2026-12-20
 - **来源**：[DDU-040（PIN 输入界面）](#ddu-040)
 - **来源**：[DDU-041（锁屏界面与锁定提示）](#ddu-041)
-- **来源**：[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)
+- **来源**：~~[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)~~（已废弃）
 
 锁定到解锁在未锁、已锁、PIN 输入与已解锁四个状态间推进，开机校验是独立的分支。
 
@@ -253,8 +253,8 @@ PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复�
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-018（扫描与屏蔽）](#ddu-018)
-- **来源**：[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)
-- **来源**：[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)
+- **来源**：~~[PLN-023（应用界面与扫描等行为未入 L5 细项）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-023)~~（已废弃）
+- **来源**：~~[PLN-024（扫描、双守与快捷菜单的资料口径差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-024)~~（已废弃）
 
 扫描在扫描、短暂停留与停留三个状态间推进，语音是否持续决定下一步。
 
@@ -331,5 +331,6 @@ PIN 输入界面按开机校验、锁屏解锁、设置新 PIN 四种入口复�
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | DDU-041 锁屏提示气泡改为跟随当前解锁动作绑定生成键名（默认 `SK1 + #`），同步 FLW-012 来源标记与已废弃 PLN 引用标注 |
 | 1 | 2026-12-05 | 三恒移俗 | FM 收音机指向 L5-016 的接收、界面与呼叫打断细项；新增 PIN 输入、锁屏界面与锁定解锁流程；DDU-015 补固定组合键并引用 L5-015 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |

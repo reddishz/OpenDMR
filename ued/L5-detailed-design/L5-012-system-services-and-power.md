@@ -8,7 +8,7 @@
 | 状态       | 初稿                                   |
 | 作者       | 三恒移俗                               |
 | 创建日期   | 2026-12-04                             |
-| 最后更新   | 2026-12-05                             |
+| 最后更新   | 2026-12-20                     |
 | design-doc版本   | 10.46                                  |
 | 关联文档   | L3-001、L4-001、L5-001、L5-009、L5-011、L5-015 |
 | 所用术语   | 信道、区域、码表、VFO、扫描、静噪、亚音、声控 |
@@ -88,7 +88,7 @@ classDiagram
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
 - **来源**：[FR-005（码表与设置管理）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-005)
-- **来源**：[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)
+- **来源**：~~[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)~~（已废弃）
 
 设置沿用主固件的 108 字节布局，读取时逐字段校验；本机自有选项放在独立的 16 字节块中，修改即保存。
 
@@ -200,7 +200,7 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-05
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
-- **来源**：[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)
+- **来源**：~~[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)~~（已废弃）
 
 开机 PIN 与锁屏 PIN 共用一个摘要，只保存盐、本机 Flash 唯一标识与迭代散列；受限期间写频线完全静默。
 
@@ -233,7 +233,7 @@ classDiagram
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
 - **来源**：[FR-008（位置与时间）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-008)
 - **来源**：[DDU-023（GPS 接收与位置时间服务）](L5-011-position-aprs-and-satellite.md#ddu-023)
-- **来源**：[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)
+- **来源**：~~[PLN-028（GPS 校时与位置跟随口径）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-028)~~（已废弃）
 
 实时时钟只在启动时读一次，之后用 1 ms 计时推算 UTC；显示时再叠加手动或按位置查得的时区偏移。
 
@@ -263,7 +263,7 @@ classDiagram
 - **最后修订日期**：2026-12-05
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
 - **来源**：[FR-005（码表与设置管理）](../L2-requirements/L2-001-functional-and-quality-requirements.md#fr-005)
-- **来源**：[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)
+- **来源**：~~[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)~~（已废弃）
 
 电池电压每秒采样并做长时平均；电源开关以 1 ms 中断判定，自动关机与自动锁定以按键、旋钮与数据线活动计时。
 
@@ -308,7 +308,7 @@ classDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
-- **来源**：[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)
+- **来源**：~~[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)~~（已废弃）
 
 看门狗由 1 ms 中断喂养，只有节拍与主任务都在推进时才喂；卡死后停止喂养，由硬件复位并留下原因。
 
@@ -369,7 +369,7 @@ classDiagram
 - **来源**：[CMP-005（系统服务）](../L3-architecture/L3-001-concept-architecture.md#cmp-005)
 - **来源**：[DDU-030（电池、电源与空闲管理）](#ddu-030)
 - **来源**：[DDU-032（输入扫描与按键事件）](#ddu-032)
-- **来源**：[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)
+- **来源**：~~[PLN-031（本机 PIN、锁屏与接收省电的落点缺口）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-031)~~（已废弃）
 
 空闲一段时间后，接收机按省电档位反复开关，只在开窗内判定信号；有信号或操作时恢复常开。
 
@@ -450,7 +450,7 @@ sequenceDiagram
 - **创建日期**：2026-12-04
 - **最后修订日期**：2026-12-04
 - **来源**：[DDU-030（电池、电源与空闲管理）](#ddu-030)
-- **来源**：[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)
+- **来源**：~~[PLN-030（系统服务与主固件/资料差异）](../L2-requirements/L2-001-functional-and-quality-requirements.md#pln-030)~~（已废弃）
 
 自动关机按“无操作”计时，但发射、扫描与可选的接收音频算作活动；自动锁定只作用于主界面，数据线活动期间不锁定。
 
@@ -554,5 +554,6 @@ sequenceDiagram
 
 | 修订版本号 | 日期       | 作者   | 变更说明 |
 | ---------- | ---------- | ------ | -------- |
+| 1 | 2026-12-20 | 三恒移俗 | 已废弃 PLN 的来源引用按废弃流程标注，不改细项正文 |
 | 1 | 2026-12-05 | 三恒移俗 | 新增接收省电 DDU-042；DDU-028 与 DDU-030 的排除项改指界面与接收省电；DDU-032 的排除项改为指向 L5-015 |
 | 1 | 2026-12-04 | 三恒移俗 | 初稿创建 |
