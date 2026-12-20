@@ -64,10 +64,11 @@
 #include "dmr_ids.h"
 #include "voice_play.h"
 #include "afrx.h"
+#include "extra_options.h"
 
 #define PCM_FRAMES     20 // 400 ms of decoded voice
 #define PLAY_START     3  // frames queued before the playback starts: they come as their parts of the LDU are in, a
-#define PLAY_START_MS  25 // frame about every 20 ms with the LDU's header between (the first of an LDU: kept this long)
+#define PLAY_START_MS  10 // frame about every 20 ms with the LDU's header between (the first of an LDU: kept this long)
 #define CALL_TIMEOUT   400 // ms without an LDU: the call ended
 #define P25_SERVICE_ENCRYPTED 0x40 // a grant's service options: an encrypted call
 #define P25_GRANT_UPDATE      0x02 // GRP_V_CH_GRANT_UPDT: no service options
@@ -104,8 +105,12 @@ static bool trunk_follow_enabled; // a P25 control channel (codeplug_channel_p25
 static bool following_call;
 static p25_group_grant followed; // the grant followed: the call starts with its voice (call_begin()), not before
 static uint32_t followed_freq;
-static TickType_t followed_at;
+static TickType_t followed_at;   // the grant followed, or (hanging) the call's end
+static bool hanging;             // a followed call ended: on its voice channel extra_options_p25_hang_ms() (#498)
 static volatile uint16_t drop_group; // p25_radio_drop_group(): the call followed ended by poll()
+// p25_radio_hold() (#402): only this talk group's grants followed (0: none); kept while the receiver restarts on the
+// same control channel (after a transmission), dropped on another one or without trunk following
+static volatile uint16_t hold_group;
 static uint16_t encrypted_groups[ENCRYPTED_GROUPS]; // talk groups last heard encrypted (note_encrypted())
 static int encrypted_next;
 static uint16_t rx_group[CODEPLUG_RX_GROUP_CONTACTS]; // followed too, with the selected talk group (load_rx_group())
@@ -115,6 +120,7 @@ static volatile bool tsdu_heard;
 static bool control_shown; // what the screens were told (poll())
 static TickType_t last_ldu;
 static volatile TickType_t heard_at; // a data unit with the channel's NAC decoded (p25_radio_heard_within())
+static volatile uint16_t heard_nac;  // its NAC, shown for a channel set to any NAC (p25_radio_shown_nac()); 0: none yet
 static volatile bool heard;
 static void ev(uint16_t event, uint16_t arg);
 static void note_encrypted(uint16_t group_id, bool encrypted);
@@ -197,8 +203,13 @@ static void call_publish(void)
     if ((call.active == published.active) && (call.src == published.src) && (tg_or_pc == published.tg_or_pc)) {
         return;
     }
-    if (call.active && (call.src != 0) && ((call.src != published.src) || (tg_or_pc != published.tg_or_pc))) {
-        dmr_ids_caller_text(call.src, text, sizeof(text));
+    // a call with no identity (source 0 or all units, #324) not listed: nothing to show or call back
+    if (call.active && (call.src != 0) && (call.src != P25_UNIT_ALL) &&
+        ((call.src != published.src) || (tg_or_pc != published.tg_or_pc))) {
+        text[0] = '\0';
+        if (dmr_ids_lookup_for(CODEPLUG_MODE_P25)) {
+            dmr_ids_caller_text(call.src, text, sizeof(text));
+        }
         last_heard_add(call.src, tg_or_pc, LAST_HEARD_TS_UNKNOWN, text[0] ? text : NULL);
     }
     published.active = call.active;
@@ -210,11 +221,15 @@ static void call_publish(void)
     ui_post(&ev);
 }
 
-static void call_end(void)
+// The call ended. hang: a followed call's end (its TDU, its voice gone), the radio on the voice channel
+// extra_options_p25_hang_ms() (a reply there played, as a call of its own); else, or after it, back to the control
+// channel at once
+static void call_end(bool hang)
 {
-    bool restore_control = following_call;
     bool was_active = call.active; // a followed call can end before its voice came
-    if (restore_control && call.encrypted) { // found encrypted on the voice channel: its updates not followed
+    hang = hang && was_active && following_call && !call.encrypted && (extra_options_p25_hang_ms() > CALL_TIMEOUT);
+    bool restore_control = following_call && !hang;
+    if (following_call && call.encrypted) { // found encrypted on the voice channel: its updates not followed
         note_encrypted(call.tgid, true);
     }
     if (call.active) {
@@ -235,7 +250,11 @@ static void call_end(void)
     }
     call.active = false;
     call.voice_freq = 0;
-    following_call = false;
+    following_call = hang;
+    hanging = hang;
+    if (hang) {
+        followed_at = xTaskGetTickCount();
+    }
     if (was_active) {
         voice_play_end(); // what is queued played out, then the speaker off
     }
@@ -248,6 +267,7 @@ static void call_end(void)
 static void call_begin(void)
 {
     if (!call.active) {
+        hanging = false; // a reply in the hang: a call of its own
         memset(&call, 0, sizeof(call));
         call.active = true;
         imbe_dec_init(&dec);
@@ -258,6 +278,7 @@ static void call_begin(void)
         if (following_call) { // the grant's until the voice says (an encrypted one not played from its start)
             call.tgid = followed.group_id;
             call.src = followed.source_id;
+            call.src_known = true;
             call.encrypted = (followed.service_options & P25_SERVICE_ENCRYPTED) != 0;
             call.voice_freq = followed_freq;
         }
@@ -327,13 +348,21 @@ static bool group_encrypted(uint16_t group_id)
     return false;
 }
 
-// A grant followed, unless its talk group is locked out (p25_lockouts.h), by the DMR filter of the quick menu (as
+// A grant followed: with a talk group held (p25_radio_hold()) only its own; else unless its talk group is locked out (p25_lockouts.h), by the DMR filter of the quick menu (as
 // dmr_tg_filter()): None every group call in clear (an encrypted one would take the radio away from the others, with
 // nothing played; note_encrypted()); TGL the selected talk group or one of the channel's RX group list; TG and Ct the
 // selected talk group
 static bool grant_wanted(const p25_group_grant *grant)
 {
-    if ((grant->group_id == 0) || p25_lockouts_has(grant->group_id)) {
+    if (grant->group_id == 0) {
+        return false;
+    }
+    uint16_t held = hold_group;
+
+    if (held != 0) { // the talk group held: it alone, whatever the filter
+        return grant->group_id == held;
+    }
+    if (p25_lockouts_has(grant->group_id)) {
         return false;
     }
     switch (settings.dmr_destination_filter) {
@@ -418,6 +447,19 @@ static void tsdu(const p25_frame *frame)
     }
 }
 
+// An LDU1 link control that says who calls whom: group voice (LCO 0x00) or unit to unit (0x03), in the standard
+// format (MFID 0x00 / 0x01), and Motorola's group regroup voice channel user (MFID 0x90 LCO 0x00: the supergroup and
+// the caller in the standard's places, sent on patched / regrouped talk groups, #610). A trunked system's voice channel
+// also sends others between them (0x02 group voice channel update: channels and groups of other calls; makers' other
+// ones, Motorola's 0x03 regroup add too): read as a call, they gave the TG and the caller as numbers jumping between
+// calls (#345)
+static bool lc_is_call(const p25_lc *lc)
+{
+    bool standard = (lc->mfid == 0x00) || (lc->mfid == 0x01);
+
+    return ((lc->lco == 0x00) && (standard || (lc->mfid == P25_MFID_MOTOROLA))) || ((lc->lco == 0x03) && standard);
+}
+
 static void unit(int duid)
 {
     const p25_frame *f = &rx.frame;
@@ -429,6 +471,7 @@ static void unit(int duid)
     ev(10, (uint16_t)duid);
     heard_at = xTaskGetTickCount();
     heard = true;
+    heard_nac = f->nac | 0x8000; // bit 15: one heard (0 is a NAC too)
     radio_eco_activity(); // the receive power saving ends (it knows the FM carrier and the DMR sync only)
     switch (duid) {
     case P25_DUID_HDU:
@@ -447,11 +490,12 @@ static void unit(int duid)
         last_ldu = xTaskGetTickCount();
         p25_radio_stats.ldus++;
         if (duid == P25_DUID_LDU1) {
-            if (f->lc.ok && !f->lc.protect) {
+            if (f->lc.ok && !f->lc.protect && lc_is_call(&f->lc)) {
                 call.lco = f->lc.lco;
                 call.tgid = f->lc.tgid;
                 call.src = f->lc.src;
                 call.dst = f->lc.dst;
+                call.src_known = true;
             } else if (!f->lc.ok) {
                 p25_radio_stats.lc_bad++;
             }
@@ -465,7 +509,7 @@ static void unit(int duid)
     case P25_DUID_TDU:
     case P25_DUID_TDULC:
         if (call.active) {
-            call_end(); // the voice queued plays out
+            call_end(true); // the voice queued plays out
         }
         break;
     case P25_DUID_TSDU:
@@ -529,11 +573,12 @@ static void on_dibit(void *ctx, int dibit)
 /* ---- receiving (afrx.c runs it) ---- */
 
 static const voice_play_cfg_t play_cfg = {
-    .frames = pcm,
+    .frames = &pcm[0][0],
     .count = PCM_FRAMES,
     .start = PLAY_START,
     .start_ms = PLAY_START_MS,
     .underruns = &p25_radio_stats.underruns,
+    .agc = true,
 };
 
 // the receiver from scratch: starting, and after transmitting
@@ -572,22 +617,22 @@ static void poll(void)
     uint16_t drop = drop_group;
     if (drop != 0) {
         drop_group = 0;
-        if (following_call && call.active && (followed.group_id == drop)) {
-            call_end(); // back to the control channel
+        if (following_call && (call.active || hanging) && (followed.group_id == drop)) {
+            call_end(false); // back to the control channel
         }
     }
+    uint32_t wait = hanging ? extra_options_p25_hang_ms() : CALL_TIMEOUT;
     if (call.active && ((xTaskGetTickCount() - last_ldu) >= pdMS_TO_TICKS(CALL_TIMEOUT))) {
-        call_end();
-    } else if (following_call && !call.active &&
-               ((xTaskGetTickCount() - followed_at) >= pdMS_TO_TICKS(CALL_TIMEOUT))) {
-        call_end(); // no voice on the voice channel: back to the control channel
+        call_end(true);
+    } else if (following_call && !call.active && ((xTaskGetTickCount() - followed_at) >= pdMS_TO_TICKS(wait))) {
+        call_end(false); // no voice on the voice channel (or no reply in the hang): back to the control channel
     }
 }
 
 static void end_call(void)
 {
-    if (call.active) {
-        call_end();
+    if (call.active || hanging) {
+        call_end(false);
     }
 }
 
@@ -713,6 +758,7 @@ static void transmit(void)
 
 static const afrx_ops_t ops = {
     .bw = AFREC_BW_FLAT, // no band-pass, no de-emphasis
+    .read_parts = true,
     .overlay = OVERLAY_P25,
     .play = &play_cfg,
     .rx_init = rx_init,
@@ -737,21 +783,36 @@ bool p25_radio_heard_within(uint32_t ms)
     return heard && ((xTaskGetTickCount() - heard_at) < pdMS_TO_TICKS(ms));
 }
 
+uint16_t p25_radio_shown_nac(uint16_t channel_nac)
+{
+    uint16_t value = heard_nac;
+    bool any = (channel_nac == CODEPLUG_P25_NAC_RX_ANY) || (channel_nac == 0xF7F);
+
+    return (any && (value != 0)) ? (uint16_t)(value & CODEPLUG_P25_NAC_MAX) : channel_nac;
+}
+
 void p25_radio_start(void)
 {
+    uint32_t control_before = control_frequency;
+
     p25_band_plan_reset(&band_plan);
     control_frequency = radio_rx_frequency();
     trunk_follow_enabled = radio_p25_follow_allowed();
+    if (!trunk_follow_enabled || (control_frequency != control_before)) {
+        hold_group = 0; // left the trunking channel: the hold ends
+    }
     rx_group_count = 0;
     memset(encrypted_groups, 0, sizeof(encrypted_groups));
     if (trunk_follow_enabled) {
         load_rx_group();
     }
     following_call = false;
+    hanging = false;
     drop_group = 0;
     retune_reset = false;
     tsdu_heard = false;
     control_shown = false;
+    heard_nac = 0; // another channel: its NAC isn't known
     if (afrx_start(&ops)) {
         heard = false;
         memset(&published, 0, sizeof(published));
@@ -773,6 +834,16 @@ void p25_radio_drop_group(uint16_t tg)
     drop_group = tg;
 }
 
+void p25_radio_hold(uint16_t tg)
+{
+    hold_group = tg;
+}
+
+uint16_t p25_radio_held_group(void)
+{
+    return trunk_follow_enabled ? hold_group : 0;
+}
+
 void p25_radio_stop(void)
 {
     if (!afrx_running(&ops)) {
@@ -781,6 +852,7 @@ void p25_radio_stop(void)
     afrx_stop();
     call.active = false;
     following_call = false;
+    hanging = false;
     retune_reset = false;
     call_publish();
 }

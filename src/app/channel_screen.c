@@ -53,21 +53,25 @@
 #include "channel_screen.h"
 #include "tones.h"
 #include "menus.h"
-#include "quick_menu.h"
+#include "channel_actions.h"
 #include "channel_details.h"
+#include "channel_grid.h"
 #include "vfo_screen.h"
 #include "lockouts.h"
+#include "group_pick.h"
 #include "lock_screen.h"
 #include "radio.h"
 #include "tx_screen.h"
 #include "sound.h"
 #include "dmr.h"
+#include "frame_values.h"
 #include "last_heard.h"
 #include "last_heard_format.h"
 #include "systime.h"
 #include "scan.h"
 #include "dual_watch.h"
 #include "qso_panel.h"
+#include "cli.h"
 #include "util.h"
 #include "keymap.h"
 #include "quick_keys.h"
@@ -111,15 +115,19 @@ static last_heard_entry_t recent_entry; // 80 bytes: not on the UI task stack
 static char recent_name[CHANNEL_PANEL_RECENT][LAST_HEARD_TEXT_SIZE];
 static char recent_detail[CHANNEL_PANEL_RECENT][16];
 static char recent_when[CHANNEL_PANEL_RECENT][16];
+static uint32_t recent_frame; // the frame they were read for (ui_frame())
+static bool recent_valid = false;
+static uint8_t recent_found;
 
-// The squelch, power, mode, bandwidth and DG-ID changed with the keys on this screen: the channel's for now, never
-// written (only the channel details write a channel). Gone with another channel, the VFO, the channel details or power
-// off, as the TG and timeslot picked here (tx_target_channel_forget()).
+// The squelch, power, mode, bandwidth, DG-ID and TG list (#460) changed with the keys on this screen: the channel's for
+// now, never written (only the channel details write a channel). Gone with another channel, the VFO, the channel
+// details or power off, as the TG and timeslot picked here (tx_target_channel_forget()).
 #define TEMP_SQL   0x01
 #define TEMP_POWER 0x02
 #define TEMP_MODE  0x04
 #define TEMP_WIDE  0x08
 #define TEMP_DGID  0x10
+#define TEMP_GROUP 0x20
 static struct {
     int number; // the channel they belong to; 0: none
     uint8_t what; // TEMP_x
@@ -128,6 +136,7 @@ static struct {
     uint8_t mode;
     bool wide;
     uint8_t dgid;
+    uint8_t group; // rx_group_list
 } temp;
 
 /* The scan (scan.c; uiChannelMode.c scanSearchForNextChannel()): the zone's channels in turn, skipping the ones
@@ -280,7 +289,7 @@ static void compute_radio_channel(void)
         radio_ch.rx_freq = channel.tx_freq;
         radio_ch.tx_freq = channel.rx_freq;
         radio_ch.libre_dmr_flag1 |= FLAG1_FORCE_DMO;
-    } else if (quick_menu_talkaround()) {
+    } else if (channel_actions_talkaround()) {
         radio_ch.tx_freq = channel.rx_freq; // talkaround (quick menu): direct on the repeater's output
         radio_ch.libre_dmr_flag1 |= FLAG1_FORCE_DMO;
     }
@@ -291,7 +300,11 @@ static void compute_radio_channel(void)
 static const codeplug_channel_t *radio_channel(void)
 {
     compute_radio_channel();
-    return has_channel ? &radio_ch : NULL;
+
+    const codeplug_channel_t *shown = has_channel ? &radio_ch : NULL;
+
+    lockouts_home_channel(shown);
+    return shown;
 }
 
 void channel_screen_forget_changes(void)
@@ -316,6 +329,7 @@ static void keep(uint8_t what)
     temp.mode = channel.mode;
     temp.wide = ((channel.flag4 & FLAG4_BANDWIDTH_25K) != 0);
     temp.dgid = codeplug_ysf_dgid(&channel);
+    temp.group = channel.rx_group_list;
 }
 
 // The channel at the position read again (it may have been edited), with the changes made here for it (temp); another
@@ -353,6 +367,9 @@ static void load(void)
     }
     if (temp.what & TEMP_DGID) {
         codeplug_set_ysf_dgid(&channel, temp.dgid);
+    }
+    if (temp.what & TEMP_GROUP) {
+        channel.rx_group_list = temp.group;
     }
 }
 
@@ -494,7 +511,7 @@ static void enter(void *arg)
         }
     }
     load(); // the channel may have been written (channel details, VFO --> channel) or the zone changed (zone list)
-    (void)dual_watch_show(); // dual watch on: shown over this screen, its selected path this channel
+    scan_on_boot_enter(dual_watch_show()); // dual watch on: shown over this screen, its selected path this channel
 }
 
 void channel_screen_zone_changed(void)
@@ -539,19 +556,27 @@ static int position_of(int number)
     return -1;
 }
 
-bool channel_screen_select(int number)
+bool channel_screen_select(int number, int own_zone)
 {
     int at;
 
     if ((number < CODEPLUG_CHANNELS_MIN) || !codeplug_channel_in_use(number)) {
         return false;
     }
-    // In the zone shown (or the settings' one, the screen not shown yet), else in all channels. The last used channel
-    // of the zone is written by load(): the screen's enter, which may read the zone again, finds it there
-    at = position_of(number);
-    if ((at < 0) && (settings.current_zone >= 0)) {
-        select_zone(settings.current_zone);
+    // In its own zone (the dual watch path's: where it was picked, #457); without one in the zone shown (or the
+    // settings' one, the screen not shown yet); else in all channels. The last used channel of the zone is written by
+    // load(): the screen's enter, which may read the zone again, finds it there
+    if ((own_zone >= 0) && (own_zone < codeplug_zone_count())) {
+        if (own_zone != zone_number) {
+            select_zone(own_zone);
+        }
         at = position_of(number);
+    } else {
+        at = position_of(number);
+        if ((at < 0) && (settings.current_zone >= 0)) {
+            select_zone(settings.current_zone);
+            at = position_of(number);
+        }
     }
     if (at < 0) {
         select_zone(codeplug_zone_count() - 1);
@@ -622,6 +647,28 @@ static void squelch_step(int direction)
     keep(TEMP_SQL);
     if (channel.sql == SQUELCH_MIN) {
         ui_key_beep(SOUND_KEY_FIRST_ITEM);
+    }
+}
+
+// The TG list key (group_pick.c): the TG list for now, as the other key changes; the TG and timeslot picked on the
+// channel give way to it (its own contact again, as a VFO's after a TG list change, #516)
+static void set_group(uint8_t number)
+{
+    if (has_channel && (channel.rx_group_list != number)) {
+        channel.rx_group_list = number;
+        keep(TEMP_GROUP);
+        tx_target_channel_forget();
+    }
+}
+
+// The number on the TG line: TG / PC n; a receive-only channel on its TG list alone (tx_target_t list_only, #459):
+// TG None, the list's name before it
+static void target_number(char *out, size_t size, bool pc, uint32_t number)
+{
+    if (target.list_only) {
+        snprintf(out, size, "%s %s", text(TEXT_TG), text(TEXT_NONE));
+    } else {
+        snprintf(out, size, "%s %lu", text(pc ? TEXT_PC : TEXT_TG), (unsigned long)number);
     }
 }
 
@@ -741,6 +788,18 @@ static bool do_action(keymap_action_t action)
         case KEYMAP_LOCK:
             lock_screen_lock(true, lock_screen_is_ptt_locked());
             return true;
+        case KEYMAP_P25_HOLD:
+            (void)lockouts_hold_followed_group();
+            return true;
+        case KEYMAP_TG_LIST:
+            if (has_channel) {
+                (void)group_pick_open(channel.mode, channel.rx_group_list, set_group);
+            }
+            return false;
+        case KEYMAP_DUAL_WATCH: // on: its screen over this one, this channel its selected path (off: dual_watch.c)
+            dual_watch_set(true);
+            (void)dual_watch_show();
+            return false;
         case KEYMAP_MONITOR:
         case KEYMAP_MONITOR_HOLD: {
             bool on = (action == KEYMAP_MONITOR) ? !radio_monitoring() : keymap_held();
@@ -828,6 +887,11 @@ static bool handle_key(const ui_event_t *ev)
         case SCAN_KEY_STOPPED:
             (void)keymap_action(ev, KEYMAP_SCREEN_CHANNEL); // keeps the side key state
             return true;
+        case SCAN_KEY_AGAIN:
+            (void)keymap_action(ev, KEYMAP_SCREEN_CHANNEL);
+            scan_begin(scan.direction);
+            scan.move_now = true; // off the channel it stopped on: its call may still be on
+            return true;
         default:
             break;
     }
@@ -839,6 +903,8 @@ static bool handle_key(const ui_event_t *ev)
     }
     if (action != KEYMAP_NONE) {
         direct_channel = 0;
+        green_down = green_down && (ev->key != UI_KEY_GREEN); // the shortcut's key: not the menu or the VFO on its
+        red_down = red_down && (ev->key != UI_KEY_RED);       // release (SK2 + the right key)
         return do_action(action);
     }
     if (quick_keys_home(ev)) {
@@ -867,21 +933,21 @@ static bool handle_key(const ui_event_t *ev)
                 return true;
             }
             return false;
-        case UI_EVENT_KEY_LONG: // left key held: the main menu
+        case UI_EVENT_KEY_LONG: // left key held: the channel grid
             if ((ev->key == UI_KEY_GREEN) && green_down) {
                 green_down = false;
-                ui_push(&list_screen, (void *)&main_menu);
+                ui_push(&channel_grid_screen, NULL);
             } else if (ev->key == UI_KEY_RED) {
                 red_down = false;
             }
             return false;
-        case UI_EVENT_KEY_RELEASE: // left key: the menu of the channel (with SK2: its details), right key: the VFO
+        case UI_EVENT_KEY_RELEASE: // left key: the main menu (with SK2: the channel details), right key: the VFO
             if ((ev->key == UI_KEY_GREEN) && green_down) {
                 green_down = false;
                 if (ev->modifiers & UI_MODIFIER_SK2) {
                     ui_push(&channel_details_screen, NULL);
                 } else {
-                    quick_menu_open_channel();
+                    ui_push(&list_screen, (void *)&main_menu);
                 }
             } else if ((ev->key == UI_KEY_RED) && red_down) {
                 red_down = false;
@@ -895,6 +961,7 @@ static bool handle_key(const ui_event_t *ev)
 
 static bool handle(const ui_event_t *ev)
 {
+    scan_on_boot_input(ev);
     if (lock_screen_filter(ev)) {
         return false;
     }
@@ -918,7 +985,16 @@ static bool handle(const ui_event_t *ev)
 
     switch (ev->type) {
         case UI_EVENT_ROTARY:
-            scan_stop(&scan);
+            switch (scan_rotary(&scan, ev->steps)) {
+                case SCAN_KEY_USED:
+                    return true;
+                case SCAN_KEY_AGAIN:
+                    scan_begin(scan.direction);
+                    scan.move_now = true; // off the channel it stopped on: its call may still be on
+                    return true;
+                default:
+                    break;
+            }
             if (zone_size() > 0) {
                 channel_changed((((position + ev->steps) % zone_size()) + zone_size()) % zone_size());
             }
@@ -926,13 +1002,22 @@ static bool handle(const ui_event_t *ev)
         case UI_EVENT_KEY_PRESS:
         case UI_EVENT_KEY_REPEAT:
         case UI_EVENT_KEY_LONG:
-        case UI_EVENT_KEY_RELEASE:
-            return handle_key(ev);
+        case UI_EVENT_KEY_RELEASE: {
+            bool card = scan_card_shown(&scan);
+
+            return handle_key(ev) || (card != scan_card_shown(&scan)); // a key took the scan's card away
+        }
         case UI_EVENT_TIMER: {
             bool redraw = false;
 
+            if (scan_on_boot_take()) {
+                scan_begin(1);
+                ui_key_beep(SOUND_KEY); // nothing to scan: quiet, no error beep left for the next key
+                return true;
+            }
             if (scan.active) {
                 redraw = scan_step();
+                redraw = scan_view_changed(&scan) || redraw;
                 if (scan.active) {
                     ui_timer_start(SCAN_TICK_MS);
                 }
@@ -940,8 +1025,11 @@ static bool handle(const ui_event_t *ev)
             return redraw;
         }
         case UI_EVENT_DATA:
+            if ((ev->what & UI_DATA_CLI_SET) && has_channel && cli_apply_set(&channel)) {
+                return true; // a test's values (cli_ui.c): this channel's until it is loaded again, not written
+            }
             if ((ev->what & UI_DATA_AUTOLOCK) && !lock_screen_is_keypad_locked()) {
-                lock_screen_lock(true, true); // the auto lock (keypad and PTT, as the main firmware)
+                lock_screen_auto_lock();
                 return false;
             }
             if ((ev->what & UI_DATA_DUAL_WATCH) && dual_watch_show()) {
@@ -958,26 +1046,30 @@ static const char *power_text(void)
 {
     int power = (channel.libre_dmr_power != 0) ? (channel.libre_dmr_power - 1) : settings.tx_power_level;
 
-    return (codeplug_mode_can_transmit(channel.mode) && codeplug_frequency_can_transmit(channel.tx_freq))
-               ? bottom_bar_power_label((power < 10) ? power : 9)
-               : text(TEXT_RX_ONLY); // AM, USB, LSB; the aviation band
+    return (codeplug_mode_can_transmit(channel.mode) && codeplug_frequency_can_transmit(channel.tx_freq) &&
+            !codeplug_channel_rx_only(&channel))
+               ? bars_power_label((power < 10) ? power : 9)
+               : text(TEXT_RX_ONLY); // AM, USB, LSB; the aviation band; Rx Only set; a P25 control channel
 }
 
 static void draw(void)
 {
-    status_bar_data_t status = {0};
+    bars_status_t status = {0};
     channel_panel_data_t panel = {0};
-    bottom_bar_data_t bottom = {0};
+    bars_mode_t bottom = {0};
     s_meter_data_t meter = {0};
     char zone_text[64];
     char name[48];
     char freq[24];
     char tx_freq[24];
     char line[24];
-    char cc_text[16];
+    char cc_text[20];
     char detail[24];
     char squelch[24];
-    uint32_t now = systime_get_ms();
+    scan_card_t scan_card;
+    char scan_title[32];
+    char scan_right[24];
+    uint32_t now = ui_frame_ms();
     dmr_call_t call;
     p25_call_t p25;
     nxdn_call_t nxdn;
@@ -985,60 +1077,64 @@ static void draw(void)
     ysf_call_t ysf;
     dstar_call_t dstar;
 
-    if ((channel.mode == CODEPLUG_MODE_DMR) && dmr_call(&call)) {
+    if ((channel.mode == CODEPLUG_MODE_DMR) && frame_dmr_call(&call)) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw(&call, name, codeplug_colour_code(&channel), power_text());
         return;
     }
-    if ((channel.mode == CODEPLUG_MODE_P25) && p25_radio_call(&p25) && (p25.src != 0)) {
+    if ((channel.mode == CODEPLUG_MODE_P25) && frame_p25_call(&p25) && p25.src_known) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw_p25(&p25, name, power_text());
         return;
     }
-    if ((channel.mode == CODEPLUG_MODE_NXDN) && nxdn_radio_call(&nxdn) && (nxdn.src != 0)) {
+    if ((channel.mode == CODEPLUG_MODE_NXDN) && frame_nxdn_call(&nxdn) && (nxdn.src != 0)) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw_nxdn(&nxdn, name, power_text());
         return;
     }
-    if ((channel.mode == CODEPLUG_MODE_M17) && m17_radio_call(&m17) && m17.src[0]) {
+    if ((channel.mode == CODEPLUG_MODE_M17) && frame_m17_call(&m17) && m17.src[0]) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw_m17(&m17, name, power_text());
         return;
     }
-    if ((channel.mode == CODEPLUG_MODE_YSF) && ysf_radio_call(&ysf)) {
+    if ((channel.mode == CODEPLUG_MODE_YSF) && frame_ysf_call(&ysf)) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw_ysf(&ysf, name, power_text());
         return;
     }
-    if ((channel.mode == CODEPLUG_MODE_DSTAR) && dstar_radio_call(&dstar)) {
+    if ((channel.mode == CODEPLUG_MODE_DSTAR) && frame_dstar_call(&dstar)) {
         format_names(zone_text, sizeof(zone_text), name, sizeof(name));
         qso_panel_draw_dstar(&dstar, name, power_text());
         return;
     }
     meter.active = true;
-    meter.open = radio_is_receiving();
-    s_meter_set_signal(&meter, radio_signal_dbm());
-    status.state = meter.open ? STATUS_BAR_RECEIVING : STATUS_BAR_IDLE;
+    meter.open = frame_receiving();
+    s_meter_set_signal(&meter, frame_signal_dbm());
+    status.state = meter.open ? BARS_RECEIVING : BARS_IDLE;
     status.scanning = scan.active;
-    status.signal_bars = s_meter_bars(&meter);
 
     format_names(zone_text, sizeof(zone_text), name, sizeof(name));
-    if (scan.active && scan_skipped_channels.count) { // nuisance delete: how many are left out
-        size_t n = strlen(zone_text);
-
-        snprintf(&zone_text[n], sizeof(zone_text) - n, "  %s %u", text(TEXT_SCAN_SKIPPED),
-                 (unsigned)scan_skipped_channels.count);
+    // the scan's card instead of the TX frequency: its state, how many are left out (nuisance delete)
+    if (scan_card_shown(&scan)) {
+        scan_card_fill(&scan, &scan_card, scan_title, sizeof(scan_title));
+        if (scan_skipped_channels.count) {
+            snprintf(scan_right, sizeof(scan_right), "%s %u", text(TEXT_SCAN_SKIPPED),
+                     (unsigned)scan_skipped_channels.count);
+            scan_card.right = scan_right;
+        }
+        panel.scan = &scan_card;
     }
     if (direct_channel > 0) {
         snprintf(name, sizeof(name), "-> %d", direct_channel);
     }
-    snprintf(freq, sizeof(freq), "%lu.%04lu", (unsigned long)(radio_ch.rx_freq / 100000), // "MHz": channel_panel.c
-             (unsigned long)((radio_ch.rx_freq % 100000) / 10));
+    // 5 decimals as the VFO's (the large ones: the last two small, freq_text.h); "MHz": channel_panel.c
+    snprintf(freq, sizeof(freq), "%lu.%05lu", (unsigned long)(radio_ch.rx_freq / 100000),
+             (unsigned long)(radio_ch.rx_freq % 100000));
     if (codeplug_channel_rx_only(&radio_ch)) {
         snprintf(tx_freq, sizeof(tx_freq), "--");
     } else {
-        snprintf(tx_freq, sizeof(tx_freq), "%lu.%04lu", (unsigned long)(radio_ch.tx_freq / 100000),
-                 (unsigned long)((radio_ch.tx_freq % 100000) / 10));
+        snprintf(tx_freq, sizeof(tx_freq), "%lu.%05lu", (unsigned long)(radio_ch.tx_freq / 100000),
+                 (unsigned long)(radio_ch.tx_freq % 100000));
     }
     panel.zone = zone_text;
     panel.name = name;
@@ -1062,8 +1158,7 @@ static void draw(void)
 
             panel.line_icon = pc ? ICONS_CONTACT : ICONS_TALKGROUP;
             panel.line_text = target.name;
-            snprintf(detail, sizeof(detail), "%s %lu", text(pc ? TEXT_PC : TEXT_TG),
-                     (unsigned long)(target.id & CODEPLUG_CONTACT_ID_MAX));
+            target_number(detail, sizeof(detail), pc, target.id & CODEPLUG_CONTACT_ID_MAX);
             if (strcmp(detail, target.name) != 0) {
                 panel.line_detail = detail;
             }
@@ -1076,14 +1171,15 @@ static void draw(void)
         // long, and the status bar has the GPS and scan icons too)
         char nac[12];
 
-        codeplug_text_nac(codeplug_p25_nac(&channel), nac, sizeof(nac));
-        // "CC": trunk following, the control channel heard (p25_radio_control_heard())
-        snprintf(cc_text, sizeof(cc_text), "%s%s", p25_radio_control_heard() ? "CC  " : "", nac);
+        codeplug_text_nac(p25_radio_shown_nac(codeplug_p25_nac(&channel)), nac, sizeof(nac));
+        // "CC": trunk following, the control channel heard (p25_radio_control_heard()); "HOLD": a talk group held
+        snprintf(cc_text, sizeof(cc_text), "%s%s",
+                 (p25_radio_held_group() != 0) ? "HOLD  " : (p25_radio_control_heard() ? "CC  " : ""), nac);
         panel.line_icon = ICONS_TALKGROUP;
         panel.line_right = cc_text;
         if (target.id != 0) {
             panel.line_text = target.name;
-            snprintf(detail, sizeof(detail), "%s %lu", text(TEXT_TG), (unsigned long)(target.id & 0xFFFF));
+            target_number(detail, sizeof(detail), false, target.id & 0xFFFF);
             if (strcmp(detail, target.name) != 0) {
                 panel.line_detail = detail;
             }
@@ -1099,13 +1195,13 @@ static void draw(void)
         panel.line_right = cc_text;
         if (target.id != 0) {
             panel.line_text = target.name;
-            snprintf(detail, sizeof(detail), "%s %lu", text(pc ? TEXT_PC : TEXT_TG), (unsigned long)(target.id & 0xFFFF));
+            target_number(detail, sizeof(detail), pc, target.id & 0xFFFF);
             if (strcmp(detail, target.name) != 0) {
                 panel.line_detail = detail;
             }
         }
         bottom.mode = "NXDN";
-        bottom.item2 = "6.25K";
+        bottom.item2 = codeplug_channel_nxdn96(&channel) ? "12.5K" : "6.25K"; // NXDN96, NXDN48
     } else if (channel.mode == CODEPLUG_MODE_M17) {
         // M17: to ALL (m17_radio.h), the CAN on its line
         snprintf(cc_text, sizeof(cc_text), "CAN %u", (unsigned)codeplug_m17_can(&channel));
@@ -1159,44 +1255,52 @@ static void draw(void)
         }
     }
 
-    // The last heard callers, only on DMR and P25 channels and only of that protocol (a P25 entry has no timeslot).
-    // The line above is the channel's TX contact, so each row carries the caller's own TG (or PC).
-    if (!extra_option(EXTRA_OPTION_HIDE_RECENT_CALLERS) &&
-        ((channel.mode == CODEPLUG_MODE_DMR) || (channel.mode == CODEPLUG_MODE_P25))) {
-        bool p25 = (channel.mode == CODEPLUG_MODE_P25);
-
-        for (int i = 0; (i < last_heard_count()) && (panel.recent_count < CHANNEL_PANEL_RECENT); i++) {
-            if (!last_heard_get(i, &recent_entry)) {
-                break;
+    // The last heard callers on a digital channel, only of its mode. The line above is the channel's TX contact, so
+    // each row carries the caller's own TG (or PC); a callsign mode's (M17, YSF, D-STAR) its destination.
+    if (!extra_option(EXTRA_OPTION_HIDE_RECENT_CALLERS) && codeplug_mode_is_digital(channel.mode)) {
+        // read and formatted once per frame (ui_frame()), not in each strip: the callers' names come from the ID
+        // database in the SPI flash
+        if ((recent_frame != ui_frame()) || !recent_valid) {
+            recent_frame = ui_frame();
+            recent_valid = true;
+            recent_found = 0;
+            for (int i = 0; (i < last_heard_count()) && (recent_found < CHANNEL_PANEL_RECENT); i++) {
+                if (!last_heard_get(i, &recent_entry)) {
+                    break;
+                }
+                if (last_heard_mode(&recent_entry) != channel.mode) {
+                    continue;
+                }
+                last_heard_format_caller(&recent_entry, recent_name[recent_found], sizeof(recent_name[recent_found]));
+                last_heard_format_elapsed(&recent_entry, now, recent_when[recent_found],
+                                          sizeof(recent_when[recent_found]));
+                if (last_heard_is_callsign(&recent_entry)) {
+                    snprintf(recent_detail[recent_found], sizeof(recent_detail[recent_found]), "%s",
+                             recent_entry.called);
+                } else if ((recent_entry.tg_or_pc >> 24) == LAST_HEARD_PC_FLAG) {
+                    snprintf(recent_detail[recent_found], sizeof(recent_detail[recent_found]), "%s", text(TEXT_PC));
+                } else {
+                    snprintf(recent_detail[recent_found], sizeof(recent_detail[recent_found]), "%s %lu",
+                             text(TEXT_TG), (unsigned long)(recent_entry.tg_or_pc & CODEPLUG_CONTACT_ID_MAX));
+                }
+                recent_found++;
             }
-            if (p25 ? (recent_entry.timeslot != LAST_HEARD_TS_UNKNOWN) : (recent_entry.timeslot > 1)) {
-                continue; // only the callers of the channel's protocol (DMR: a timeslot; not NXDN's)
-            }
-            last_heard_format_caller(&recent_entry, recent_name[panel.recent_count],
-                                     sizeof(recent_name[panel.recent_count]));
-            last_heard_format_elapsed(&recent_entry, now, recent_when[panel.recent_count],
-                                      sizeof(recent_when[panel.recent_count]));
-            if ((recent_entry.tg_or_pc >> 24) == LAST_HEARD_PC_FLAG) {
-                snprintf(recent_detail[panel.recent_count], sizeof(recent_detail[panel.recent_count]), "%s",
-                         text(TEXT_PC));
-            } else {
-                snprintf(recent_detail[panel.recent_count], sizeof(recent_detail[panel.recent_count]), "%s %lu",
-                         text(TEXT_TG), (unsigned long)(recent_entry.tg_or_pc & CODEPLUG_CONTACT_ID_MAX));
-            }
-            panel.recent[panel.recent_count] = recent_name[panel.recent_count];
-            panel.recent_detail[panel.recent_count] = recent_detail[panel.recent_count];
-            panel.recent_when[panel.recent_count] = recent_when[panel.recent_count];
-            panel.recent_count++;
         }
+        for (uint8_t i = 0; i < recent_found; i++) {
+            panel.recent[i] = recent_name[i];
+            panel.recent_detail[i] = recent_detail[i];
+            panel.recent_when[i] = recent_when[i];
+        }
+        panel.recent_count = recent_found;
     }
 
     bottom.item1 = power_text();
 
-    status_bar_draw(&status);
+    bars_draw_status(&status);
     channel_panel_draw(&panel);
     meter.compact = true; // as on the VFO screen and the caller panel
     s_meter_draw(S_METER_Y, &meter);
-    bottom_bar_draw(&bottom);
+    bars_draw_mode(&bottom);
 }
 
 const ui_screen_t channel_screen = {

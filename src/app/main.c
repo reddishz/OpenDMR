@@ -35,7 +35,6 @@
 #include "debug_log.h"
 #include "keymap.h"
 #include "quick_keys.h"
-#include "config_snapshot.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "hw.h"
@@ -73,11 +72,12 @@
 #include "cps_screen.h"
 #include "security.h"
 #include "extra_options.h"
+#include "freq_cal.h"
 #include "pin_screen.h"
 #include "lock_screen.h"
 #include "boot_screen.h"
-#include "debug.h"
-#include "test_link.h"
+#include "scan.h"
+#include "cli.h"
 #include "sms.h"
 #include "sms_screen.h"
 #include "p25_lockouts.h"
@@ -87,6 +87,7 @@ volatile unsigned long freertos_assert_line = 0;
 // The screens that go over all others: the hotspot's (not while secured: security.h), the CPS's
 static bool screen_hooks(const ui_event_t *ev)
 {
+    cli_ui_event(ev); // the command line's "set vfo=" and "dual on|off" (cli_ui.c)
     language_poll(); // languages or fonts written by the CPS
     if ((ev->type == UI_EVENT_DATA) && (ev->what & (UI_DATA_TIME | UI_DATA_GPS)) &&
         (ui_top_screen() != &boot_screen)) {
@@ -124,8 +125,8 @@ int main(void)
     language_load();
     ui_list_places_load();
     quick_keys_init();
-    config_snapshot_init(); // the menus' OK / Cancel
     radio_init(); // the factory calibration, the FD6818 and the baseband
+    freq_cal_load(); // the frequency correction, before the first channel is tuned
     datetime_init();
     adc_init();
     battery_sample_1s(); // a first value before the screen shows it
@@ -134,7 +135,7 @@ int main(void)
     systime_init();
     debug_log_start(); // the version, the clock, the last reset into the debug log
     hotspot_init();
-    debug_app_command = test_link_command; // the test interface (tools/debug/radio.py)
+    cable_link_cli = cli_command; // the command line over the cable (docs/cli.md, tools/debug/radio.py)
     cable_link_init();
     input_start();
     radio_start();
@@ -145,11 +146,17 @@ int main(void)
     display_theme_apply(); // the settings and the clock read
     ui_set_event_hook(screen_hooks);
     sms_screen_init();
-    ui_start(((settings_valid() && (settings.initial_menu_number == VFO_SCREEN_MENU_VFO)) ? &vfo_screen
-                                                                                          : &channel_screen),
-             // the power-on PIN first, else the lock screen (the lock PIN), else the FM radio if it was on
-             (security_boot_locked() ? &pin_screen
-                                     : (lock ? lock : (fm_radio_was_playing() ? &fm_radio_screen : boot_screen_start()))));
+    // the power-on PIN first, else the lock screen (the lock PIN), else the FM radio if it was on
+    const ui_screen_t *on_top = security_boot_locked()
+                                    ? &pin_screen
+                                    : (lock ? lock : (fm_radio_was_playing() ? &fm_radio_screen : boot_screen_start()));
+
+    if (on_top == &fm_radio_screen) {
+        scan_on_boot_cancel(); // the FM radio kept on: no scan behind it, nor when a call takes it home
+    }
+    ui_start(
+        ((settings_valid() && (settings.initial_menu_number == VFO_SCREEN_MENU_VFO)) ? &vfo_screen : &channel_screen),
+        on_top);
     if (!trx_locked()) { // the RF chip's values didn't lock: say so, with what was read (no transmitting)
         char detail[UI_NOTICE_TEXT_MAX + 1];
         uint16_t rf_id, rf_3d;

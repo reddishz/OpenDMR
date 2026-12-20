@@ -50,10 +50,12 @@ static uint16_t start_id, start_if;
 static bool dmr = false;  // the DMR settings are in (the bandwidth)
 static trx_demod_t demod = TRX_DEMOD_FM;
 
+// Digital: DMR's, or 25 kHz's when wide (NXDN96 receive, radio_rx.c: its +-2400 Hz 4FSK through DMR's 12.5 kHz mode
+// came out with 4 % of the symbols wrong, through 25 kHz's none, 2026-12-10)
 static trx_bandwidth_t bandwidth(bool wide)
 {
     if (dmr) {
-        return TRX_BANDWIDTH_DMR;
+        return wide ? TRX_BANDWIDTH_25 : TRX_BANDWIDTH_DMR;
     }
     if (demod == TRX_DEMOD_SSB) {
         return TRX_BANDWIDTH_6_25;
@@ -155,6 +157,16 @@ void trx_set_demod(trx_demod_t new_demod)
     drv->set_demod(new_demod);
 }
 
+void trx_am_gain_reset(void)
+{
+    drv->am_gain_reset();
+}
+
+uint8_t trx_am_gain_step(void)
+{
+    return drv->am_gain_step();
+}
+
 // The demodulator as FM first (as after the power on): SSB left the IF (0x3D) at 0, which the DMR settings don't
 // write; so (with the AFC off, as it was in SSB then), a weak (-116 dBm) transmission's first DMR burst (a direct
 // call's only voice LC header) was never received, after any visit to USB / LSB until a restart (2026-11-21)
@@ -167,18 +179,35 @@ void trx_set_dmr(void)
 
 /* Frequency, receive, transmit */
 
+// The frequency correction (freq_cal.c): ppb x 2^32 / 10^9, so each word takes one multiplication (the DMR bursts
+// set theirs from an interrupt)
+static volatile int32_t correction_q32;
+
+void trx_set_correction(int32_t ppb)
+{
+    correction_q32 = (int32_t)(((int64_t)ppb * 4294967296LL) / 1000000000LL);
+}
+
+// The word for a frequency (10 Hz units) with the correction, rounded
+static uint32_t corrected(uint32_t frequency)
+{
+    int64_t delta = (((int64_t)frequency * correction_q32) + (1LL << 31)) >> 32;
+
+    return (uint32_t)((int64_t)frequency + delta);
+}
+
 void trx_set_frequency(uint32_t frequency, bool wide)
 {
     drv->idle();
     drv->set_band(frequency);
-    drv->set_frequency(frequency);
+    drv->set_frequency(corrected(frequency));
     drv->set_bandwidth(bandwidth(wide));
     drv->rx_on();
 }
 
 void trx_tune(uint32_t frequency)
 {
-    drv->tune(frequency);
+    drv->tune(corrected(frequency));
 }
 
 void trx_receive(bool wide)
@@ -198,6 +227,13 @@ void trx_set_mic_gain(uint8_t gain)
     drv->set_mic_gain(gain);
 }
 
+void trx_fm_tx_cal(uint8_t deviation)
+{
+    if (deviation != 0) {
+        drv->fm_tx_cal(deviation);
+    }
+}
+
 void trx_transmit_prepare(void)
 {
     drv->transmit_prepare();
@@ -214,12 +250,12 @@ void trx_transmit(bool wide)
 
 void trx_dmr_burst_tx(uint32_t frequency)
 {
-    drv->dmr_burst_tx(frequency);
+    drv->dmr_burst_tx(corrected(frequency));
 }
 
 void trx_dmr_burst_rx(uint32_t frequency)
 {
-    drv->dmr_burst_rx(frequency);
+    drv->dmr_burst_rx(corrected(frequency));
 }
 
 void trx_dmr_af(bool on)
@@ -259,14 +295,29 @@ void trx_tx_fsk(const uint8_t *data, uint32_t length, bool wide)
     drv->tx_fsk(data, length, wide);
 }
 
+void trx_tx_baseband(bool on)
+{
+    drv->tx_baseband(on);
+}
+
+void trx_ssb_baseband(void)
+{
+    drv->ssb_baseband();
+}
+
+void trx_rf_gain(uint16_t gains)
+{
+    drv->rf_gain(gains);
+}
+
 /* Receive */
 
-void RAM_CODE trx_af_out(bool on)
+void trx_af_out(bool on)
 {
     drv->af_out(on);
 }
 
-void RAM_CODE trx_read_signal(uint8_t *signal, uint8_t *noise)
+void trx_read_signal(uint8_t *signal, uint8_t *noise)
 {
     drv->read_signal(signal, noise);
 }
@@ -281,7 +332,7 @@ void trx_set_tx_tone(uint16_t tone)
     drv->set_tx_tone(tone);
 }
 
-bool RAM_CODE trx_rx_tone_detected(uint16_t tone)
+bool trx_rx_tone_detected(uint16_t tone)
 {
     return drv->rx_tone_detected(tone);
 }

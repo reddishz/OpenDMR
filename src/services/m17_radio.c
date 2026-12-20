@@ -66,13 +66,14 @@
 #include "m17_demod.h"
 #include "m17_radio.h"
 #include "ui.h"
+#include "last_heard.h"
 #include "voice_play.h"
 #include "afrx.h"
 #include "sms.h"
 
 #define PCM_FRAMES    16   // 320 ms of decoded voice
-#define PLAY_START    2    // frames queued before the playback starts (they come two at a time every 40 ms, with a
-#define PLAY_START_MS 25   // jitter of the recording's 16 ms quarters): the first stream frame's, kept this long
+#define PLAY_START    2    // frames queued before the playback starts (they come two at a time every 40 ms, the
+#define PLAY_START_MS 10   // recording read every 1 ms): the first stream frame's, kept this long (the frames' jitter)
 #define CALL_TIMEOUT  400  // ms without a stream frame: the call ended
 #ifdef M17_HARD_VITERBI    // the hard decision build (comparisons): as before
 #define VOICE_METRIC  24
@@ -139,8 +140,21 @@ static volatile bool heard;
 
 /* ---- the call ---- */
 
+static struct { // what the last heard list has of this call (nxdn_radio.c: the same)
+    char src[10];
+    char dst[10];
+} listed;
+
 static void call_publish(void)
 {
+    if (!call.active) {
+        listed.src[0] = '\0'; // a new call of the same caller: to the top again
+    } else if (call.src[0] && (strcmp(call.src, listed.src) || strcmp(call.dst, listed.dst))) {
+        last_heard_add_callsign(LAST_HEARD_TS_M17, call.src, call.dst);
+        memcpy(listed.src, call.src, sizeof(listed.src));
+        memcpy(listed.dst, call.dst, sizeof(listed.dst));
+    }
+
     ui_event_t ev = {.type = UI_EVENT_DATA, .what = UI_DATA_SIGNAL};
 
     ui_post(&ev);
@@ -321,12 +335,13 @@ static void play_tap(const int16_t *x, int n)
 }
 
 static const voice_play_cfg_t play_cfg = {
-    .frames = mem.rx.pcm,
+    .frames = &mem.rx.pcm[0][0],
     .count = PCM_FRAMES,
     .start = PLAY_START,
     .start_ms = PLAY_START_MS,
     .underruns = &m17_radio_stats.underruns,
     .tap = play_tap,
+    .agc = true,
 };
 
 /* ---- transmit ---- */
@@ -570,6 +585,7 @@ static void end_call(void)
 
 static const afrx_ops_t ops = {
     .bw = AFREC_BW_FLAT, // no band-pass, no de-emphasis
+    .read_parts = true,
     .overlay = OVERLAY_M17,
     .play = &play_cfg,
     .rx_init = receive_init,
@@ -597,6 +613,10 @@ void m17_radio_stop(void)
         return;
     }
     afrx_stop();
+    if (pkt_pending) { // asked, not sent: failed (as dmr_soft_stop()), set before busy ends (sms.c reads both)
+        pkt_failed = true;
+        pkt_pending = false;
+    }
     call.active = false;
     call_publish();
 }

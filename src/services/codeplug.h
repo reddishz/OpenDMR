@@ -82,7 +82,7 @@ static inline bool codeplug_mode_can_transmit(uint8_t mode)
 {
     return (mode == CODEPLUG_MODE_FM) || (mode == CODEPLUG_MODE_DMR) || (mode == CODEPLUG_MODE_P25) ||
            (mode == CODEPLUG_MODE_NXDN) || (mode == CODEPLUG_MODE_M17) || (mode == CODEPLUG_MODE_YSF) ||
-           (mode == CODEPLUG_MODE_DSTAR);
+           (mode == CODEPLUG_MODE_DSTAR) || codeplug_mode_is_ssb(mode); // SSB: a test (ssb_tx.c)
 }
 
 const char *codeplug_mode_name(uint8_t mode); // "FM", "DMR", "AM", "USB", "LSB", "P25", "NXDN", "M17", "YSF", "D-STAR"
@@ -132,12 +132,26 @@ typedef struct {
 #define CODEPLUG_P25_NAC_RX_ANY  0xF7E // receive: any NAC (0xF7F too, the repeater's)
 #define CODEPLUG_P25_NAC_MAX     0xFFF
 // A P25 trunked system's control channel (channel details, P25 trunking): trunk following takes its grants
-// (p25_radio.c), it never transmits. flag3 (byte 50), used by nothing else; the CPS keeps it
+// (p25_radio.c), it never transmits. NXDN96 (channel details, Rate): an NXDN channel at 9600 bps (4800 symbols/s,
+// 12.5 kHz); without it NXDN48. VW (channel details, Rate): a YSF channel that transmits Voice FR (VW, IMBE) instead of
+// DN (V/D mode 2); either is received. flag3 (byte 50), used by nothing else; the
+// CPS keeps it. A bit of its own, not the bandwidth's (flag4 0x02): the bandwidth row doesn't choose the rate, and a
+// P25 control channel switched to NXDN is NXDN48
 #define CODEPLUG_FLAG3_P25_TRUNK 0x01
+#define CODEPLUG_FLAG3_NXDN96    0x02
+#define CODEPLUG_FLAG3_YSF_VW    0x04
 #define CODEPLUG_FLAG4_RX_ONLY   0x04
 static inline bool codeplug_channel_p25_trunk(const codeplug_channel_t *channel)
 {
     return (channel->mode == CODEPLUG_MODE_P25) && (channel->flag3 & CODEPLUG_FLAG3_P25_TRUNK);
+}
+static inline bool codeplug_channel_nxdn96(const codeplug_channel_t *channel)
+{
+    return (channel->mode == CODEPLUG_MODE_NXDN) && (channel->flag3 & CODEPLUG_FLAG3_NXDN96);
+}
+static inline bool codeplug_channel_ysf_vw(const codeplug_channel_t *channel)
+{
+    return (channel->mode == CODEPLUG_MODE_YSF) && (channel->flag3 & CODEPLUG_FLAG3_YSF_VW);
 }
 // Never transmits: RX only, or a P25 control channel
 static inline bool codeplug_channel_rx_only(const codeplug_channel_t *channel)
@@ -243,6 +257,19 @@ void codeplug_name_to_string(const char *name, char *out, int length); // 0xFF f
 uint32_t codeplug_bcd_to_int(uint32_t bcd);
 
 void codeplug_get_radio_name(char *out); // 9 chars
+
+// M17, YSF, D-STAR and APRS send the radio name as the station's callsign: one with no letter or digit (erased,
+// blank) is none, and they do not transmit
+static inline bool codeplug_name_is_callsign(const char *name)
+{
+    for (; *name; name++) {
+        char c = (char)(*name | 0x20);
+        if (((*name >= '0') && (*name <= '9')) || ((c >= 'a') && (c <= 'z'))) {
+            return true;
+        }
+    }
+    return false;
+}
 uint32_t codeplug_get_dmr_id(void);
 bool codeplug_set_dmr_id(uint32_t id);
 

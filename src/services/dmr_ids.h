@@ -52,9 +52,19 @@ typedef struct {
 
 bool dmr_ids_info(uint32_t id, dmr_ids_info_t *info);           // false: not in it (or no database of ours)
 bool dmr_ids_country(uint32_t id, char *country, size_t size); // from the ID's first digits, in the database or not
+// The countries built in (dmr_countries.c, tools/ids/id_db.py countries): a name by its number ("" for none), and the
+// country of a callsign by the ITU's call sign series ("" when not a callsign or no country's: YSF's callers)
+const char *dmr_country_name(uint8_t number);
+const char *dmr_country_of_callsign(const char *callsign);
 
+// The name of the private call contact with this ID; false when there is none
+bool dmr_ids_contact_name(uint32_t id, char *text, size_t size);
 // The text of a caller: its private call contact or its database entry, in the order of the settings; "" when none
 void dmr_ids_caller_text(uint32_t id, char *text, size_t size);
 bool dmr_ids_talker_alias_first(void); // the settings prefer the talker alias to the text
+// A caller of this mode (CODEPLUG_MODE_x) looked up in the DMR IDs and the contacts: DMR always; P25 unless "P25 ID
+// lookup" is off (its IDs are often DMR IDs on amateur systems, not elsewhere: #126); NXDN never (its own numbering).
+// A caller not looked up is still named by a private call contact with its ID (dmr_ids_contact_name(), #401)
+bool dmr_ids_lookup_for(uint8_t mode);
 
 #endif

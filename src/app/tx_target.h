@@ -38,12 +38,14 @@
 // tsSetManualOverride(), setOverrideTGorPC()). In this order:
 //   a TG / PC entered or picked (# entry, contacts, last heard): a channel's in RAM, the VFOs' settings.override_tg
 //   the RX group's TG          LEFT / RIGHT step through the channel's RX group list (current_index_in_trx_group_list)
-//   the channel's contact
+//   the channel's contact      (its TX contact)
+//   the RX group's first TG    (a channel without a contact)
 // The timeslot: the manual override of settings.ts_manual_override (* toggles it; a contact picked brings its own),
 // else on a VFO the contact's override, else the channel's (VFO's). On a codeplug channel the channel's own contact
 // doesn't override its timeslot, and what is picked there lasts until another channel, the VFO, or power off
 // (tx_target_channel_forget(), from channel_screen.c); a VFO keeps it.
 
+#define TX_TARGET_GROUP_NONE (-1) // current_index_in_trx_group_list: not stepped (the channel's contact)
 #define TX_TARGET_PC_FLAG 0x03 // the top byte of a private call (HR_C7000 PC_CALL_FLAG)
 
 typedef enum {
@@ -57,6 +59,8 @@ typedef struct {
     int timeslot;    // 1, 2
     bool overridden; // a TG / PC entered or picked
     char name[48];   // the contact's name (UTF-8), or "TG 9" / "PC 123" without one
+    bool list_only;  // a receive-only channel with a TG list but no TG of its own (#459): name the list's, its TG
+                     // shown as none (id still the list's first, followed with the list: never transmitted)
 } tx_target_t;
 
 tx_target_source_t tx_target_source(void); // the screen at home: the channel, or the current VFO
@@ -72,5 +76,7 @@ void tx_target_toggle_timeslot(const codeplug_channel_t *channel);
 void tx_target_clear_timeslot(void);                                // long *: the contact's or channel's again
 int tx_target_step_group(const codeplug_channel_t *channel, int step); // the TG's position; -1: no group of 2+
 void tx_target_channel_forget(void); // a codeplug channel's TG, RX group TG and timeslot picked: back to its own
+void tx_target_vfo_forget(int vfo);  // VFO A 0 / B 1: the same, after its contact or TG list changed (#516)
+void tx_target_vfo_set_timeslot(int vfo, int timeslot); // 1 / 2 set in its details: used, as * would (#516)
 
 #endif

@@ -61,8 +61,9 @@
  * burst start as received. Then the same bursts as in direct mode, the PA on in our timeslot only, the FD6818 back to
  * the receive frequency in between (radio_rf.c). No repeater: the wake-up (5.2.2.2.4: a CSBK BS_Dwn_Act, ETSI TS
  * 102 361-2), receiving meanwhile (tx_ready()), again every WAKE_RETRY_MS up to the codeplug's attempts, then failed
- * (dmr_repeater_failed(): the TX screen's error). The demodulator's state and the voice queue live after the vocoder's
- * RAM (ckcpu.ld .dmrs_rx, where NXDN's is when NXDN runs).
+ * (dmr_repeater_failed(): the TX screen's error). Its answer, with the start beep wanted (dmr_repeater_answer_beep()):
+ * the beep while still receiving, the voice after it (a beep reaches the modulation, voice_play.c). The demodulator's
+ * state and the voice queue live after the vocoder's RAM (ckcpu.ld .dmrs_rx, where NXDN's is when NXDN runs).
  */
 
 #include <string.h>
@@ -85,11 +86,13 @@
 #include "dmr_soft.h"
 #include "ambe.h"
 #include "dmr_data.h"
+#include "lrrp.h"
 #include "sms.h"
+#include "sound.h"
 
 #define PCM_FRAMES    16  // 320 ms of decoded voice
-#define PLAY_START    3   // frames queued before the playback starts (they come 3 at a time every 60 ms, with a
-#define PLAY_START_MS 25  // jitter of the recording's 16 ms quarters): the first burst's frames, kept this long
+#define PLAY_START    3   // frames queued before the playback starts (they come 3 at a time every 60 ms, the
+#define PLAY_START_MS 10  // recording read every 1 ms): the first burst's frames, kept this long (the bursts' jitter)
 #define CALL_TIMEOUT  400 // ms without a voice burst on the call's timeslot: the call over
 #define LOST_TIMEOUT  150 // ... its voice superframe no longer followed (no terminator came)
 #define TAP_SAMPLES   2048 // the last samples recorded, for tools over the cable (256 ms)
@@ -175,6 +178,10 @@ static struct {
 } wake;
 static volatile bool wake_reset; // a new PTT
 volatile bool dmr_soft_wake_failed;
+volatile bool dmr_soft_answer_beep; // the start beep wanted once the repeater answers (the PTT release clears it)
+static bool answer_beeping;              // it plays: the voice waits
+static TickType_t answer_beep_at;
+#define ANSWER_BEEP_MAX_MS 300 // the voice waits for the beep at most this long (50 ms, out of the FIFO ~30 ms later)
 // The physical layer's reset for our burst: the repeater's burst's start as received (afrx_sample_us()) less this (the
 // receive delay, and the physical layer's from its reset to symbol 0 on the air). Measured with another radio on both
 // frequencies (tools/debug/dmr_rmo_timing.py, 2026-11-24, MMDVM_HS): our TS1 bursts +71, -39, +71 us from the
@@ -305,11 +312,19 @@ static void data_packet(int ts, data_rx_t *d)
     e->length = (uint16_t)(ok ? (len - pad) : len);
     memcpy(e->data, d->data, (size_t)((e->length < (int)sizeof(e->data)) ? e->length : (int)sizeof(e->data)));
     dmr_soft_data_log_n++;
-    if (ok) { // to the text messages (sms.c: decoded and queued, stored later by the input task)
+    if (ok) { // a position report (LRRP) to Last heard, the rest to the text messages (sms.c: decoded and queued,
+              // stored later by the input task)
         dmr_data_rx_t p = {.dpf = dpf, .sap = d->head[1] >> 4, .group = e->group, .dst = e->dst, .src = e->src,
                            .data = d->data, .length = len - pad};
+        lrrp_report_t r;
         memcpy(p.head, d->head, sizeof(p.head));
-        sms_dmr_packet(ts, &p);
+        if (lrrp_decode_packet(&p, &r)) {
+            if (r.has_position) {
+                dmr_location_heard(p.src, p.dst, p.group, (uint8_t)ts, r.latitude_e5, r.longitude_e5);
+            }
+        } else {
+            sms_dmr_packet(ts, &p);
+        }
     }
 }
 
@@ -530,11 +545,12 @@ static void on_burst(void *ctx, const dmr_burst_t *b)
 /* ---- the playback (voice_play.c) ---- */
 
 static const voice_play_cfg_t play_cfg = {
-    .frames = pcm,
+    .frames = &pcm[0][0],
     .count = PCM_FRAMES,
     .start = PLAY_START,
     .start_ms = PLAY_START_MS,
     .underruns = &dmr_soft_stats.underruns,
+    .agc = true,
 };
 
 /* ---- receiving (afrx.c runs it) ---- */
@@ -698,7 +714,12 @@ static void soft_transmit(bool rmo, uint32_t reset_at)
             }
             halves = 0;
             uint32_t enc_t0 = systime_get_us();
+            // The encoder takes nearly all of the CPU: at the UI task's priority (2) the two take turns. Above it the
+            // PTT's release could wait in the UI's queue for seconds, transmitting on (#575)
+            UBaseType_t priority = uxTaskPriorityGet(NULL);
+            vTaskPrioritySet(NULL, tskIDLE_PRIORITY + 2);
             vocoderEncodeFrame(pcm, ambe[nf]);
+            vTaskPrioritySet(NULL, priority);
             if (dmr_soft_tx_stats[2] < 4) {
                 p25_ev_log(37, (uint16_t)((systime_get_us() - enc_t0) / 100)); // the delay log: a frame encoded (arg
             }                                                                   // its time, 0.1 ms)
@@ -821,15 +842,36 @@ static void send_wake(void)
     }
 }
 
+// Repeater mode, the repeater answered: the start beep first if wanted, while receiving; true once it played out
+static bool answer_beep_done(void)
+{
+    if (dmr_soft_answer_beep) {
+        dmr_soft_answer_beep = false;
+        sound_play(SOUND_DMR_TX_START);
+        answer_beeping = true;
+        answer_beep_at = xTaskGetTickCount();
+    }
+    if (answer_beeping && sound_is_playing() &&
+        ((xTaskGetTickCount() - answer_beep_at) < pdMS_TO_TICKS(ANSWER_BEEP_MAX_MS))) {
+        return false;
+    }
+    answer_beeping = false;
+    return true;
+}
+
 // The PTT held, transmit() now? Repeater mode: not while waiting for the repeater after a wake-up, nor once failed
 static bool tx_ready(void)
 {
     if (wake_reset) {
         wake_reset = false;
         wake.sent = 0;
+        answer_beeping = false;
     }
-    if (!dmr_soft_tx || !rmo() || downlink_ok()) {
+    if (!dmr_soft_tx || !rmo()) {
         return true;
+    }
+    if (downlink_ok()) {
+        return answer_beep_done();
     }
     if (dmr_soft_wake_failed) {
         return false;
@@ -1041,6 +1083,7 @@ void dmr_soft_data_cancel(void)
 
 static const afrx_ops_t ops = {
     .bw = AFREC_BW_FLAT, // no band-pass, no de-emphasis (the RRC is ours)
+    .read_parts = true, // read every 1 ms as it comes: the voice out sooner
     .overlay = OVERLAY_AMBE,
     .play = &play_cfg,
     .rx_init = rx_init,
@@ -1090,6 +1133,8 @@ void dmr_soft_ptt(bool on)
     if (on) {
         dmr_soft_wake_failed = false;
         wake_reset = true;
+    } else {
+        dmr_soft_answer_beep = false;
     }
     afrx_ptt(on);
 }

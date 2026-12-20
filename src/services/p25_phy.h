@@ -61,13 +61,6 @@ int p25_phy_capture(int p25_sync, int blocks);
 void p25_phy_stop(void);
 bool p25_phy_active(void);
 
-// Receive into a function (the P25 receiver, p25_radio.c): the P25 frame sync, every 30 ms block from the interrupt
-// (RX_TYPE_INFO, the 36 bytes of the receive RAM in Figure 70's order). Stopped by p25_phy_rx_stop().
-typedef void (*p25_phy_block_cb)(uint32_t type, const volatile uint8_t *data);
-void p25_phy_rx_start(p25_phy_block_cb cb);
-void p25_phy_rx_stop(void);
-// back to waiting for a sync (the modem's receive timing reset)
-void p25_phy_rx_rearm(void);
 // WORK_MODE for the modem's playback meanwhile (dmr_sound.c), tunable over the cable
 extern uint32_t p25_phy_work_mode;
 
@@ -136,10 +129,12 @@ extern volatile uint32_t p25_phy_txlog_n;
 
 // The software receivers (afrx.c): the modem in FM recording its AF input (8 kHz) all the time, the DMR handlers
 // standing aside; afrec_read(): the samples recorded since (0: none yet; 256 a half, or 128 its quarters: the first
-// read while the modem writes the second), *half_end: they end a half. bw: the recording's FM_BANDWIDTH
+// read while the modem writes the second), *half_end: they end a half. bw: the recording's FM_BANDWIDTH; parts: the
+// half being written read as it comes instead (at least 8 samples, those written 2 ms before; the caller polling every
+// 1 ms: each sample out about 3 ms after it was recorded, not up to 32)
 #define AFREC_BW_NXDN 0x1F // the de-emphasis on (undone in software), no band-pass
 #define AFREC_BW_FLAT 0x0F // neither (M17, DMR)
-bool afrec_start(uint32_t bw);
+bool afrec_start(uint32_t bw, bool parts);
 void afrec_stop(void);
 int afrec_read(int16_t out[256], bool *half_end);
 bool afrec_half_switched(void); // the modem has finished a half afrec_read() hasn't seen yet

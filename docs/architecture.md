@@ -31,8 +31,8 @@
 | `freertos/`、`freertos/portable/CK803/` | 内核 | FreeRTOS 内核、CK803 移植层 |
 | `config/` | 配置 | FreeRTOSConfig.h |
 | `hal/` | 硬件抽象 | hw.h（寄存器、引脚）、hal.h（函数）、clock、gpio（含开机时的引脚设置）、delay、irq（中断表、异常）、systick（FreeRTOS 节拍）、newlib（libc 的系统调用）、util.h |
-| `drivers/` | 驱动 | panel（屏幕初始化、总线和总线锁）、framebuffer（帧缓冲 → 屏幕，只送变化的部分）、uart、spi0、flash（25Q128，7 MB 窗口）、adc、rtc（I2C2）、keys（键盘、侧键、PTT）、rotary、leds、backlight |
-| `graphics/`、`graphics/fonts/`、`graphics/themes/` | 图形 | font（西文字体）、font_cjk（中文字库，第 5 步）、draw（图元）、icons、theme（主题 → 16 色调色板，自动按时间选深浅）、themes（一个主题一个文件，themes.c 登记）、字体数据 |
+| `drivers/` | 驱动 | panel（屏幕初始化、总线和总线锁）、framebuffer（真彩；每帧先空画一遍按 32 × 8 像素格子算哈希，只重画、只送变了的格子）、uart、spi0、flash（25Q128，7 MB 窗口）、adc、rtc（I2C2）、keys（键盘、侧键、PTT）、rotary、leds、backlight |
+| `graphics/`、`graphics/fonts/`、`graphics/themes/` | 图形 | font（西文字体）、font_cjk（中文字库，第 5 步）、draw（图元）、icons、theme（主题的各种颜色，自动按时间选深浅）、themes（一个主题一个文件，themes.c 登记）、字体数据 |
 | `ui/` | 界面框架 | ui（事件、UI 任务、界面栈，见 [ui-design.md](ui-design.md) 第 6 节）、list（表描述的列表界面，各菜单记住位置）、codeplug_text（GB2312 名字 → UTF-8） |
 | `ui/text/` | 文字 | text.h / text_en.c / text_keys.c 由 `tools/text/gen_text.py` 从 en.json 生成；别的语言来自 CPS 写入的语言文件（services/language.c） |
 | `ui/widgets/` | 界面 | 控件：status_bar、channel_panel、bottom_bar（含软键条）、s_meter、list_view；其余控件随界面搬入 |
@@ -112,7 +112,7 @@ RAM 已经很紧（原固件 bss 约 145 KB）。任务栈大小要按实测的�
 
 1. **FM 音频不走 HR_C7000 基带，和原厂一样**：接收时音频开关 0x2F（引脚表 "Switch audio PWM/FD6818"）拉高，喇叭直接接 FD6818 的音频输出；发射时只用 FD6818 自己的话筒通路，基带不开 FM 发射（FM_PTT = 0）。音频一旦经过基带（codec ADC、DAC），CPU、Flash、LCD 的总线活动和 GPS 模块的干扰都会被听到——原固件上"总线活动会被听到"的所有问题都是这个原因（2026-11-04，靠给原厂固件打补丁读出它收发时的寄存器才找到）。按原厂走以后，不需要为降噪把代码放进 RAM、限制刷屏或在发射时固定 LCD 数据线，这些都已撤掉并逐项试听过。
 2. **DMR 发射时注意 LCD 的 DB6/DB7**：这两根线的焊球紧挨着 Codec 的话筒输入（A12/B12）。DMR 的话筒经过 Codec，原固件在 FM 发射时听到过它们翻转的咔声（当时 FM 也错走了 Codec）。做 DMR 发射时实测，需要的话从 git 历史取回固定这两根线的做法（6a855ea 之前的 `fb_hold_data_lines_begin/end`）。
-3. **屏幕送什么只由帧缓冲决定**：界面每次完整重画，由帧缓冲比较出哪些地方变了再送；界面代码不记录“哪里要重画”。
+3. **屏幕送什么只由帧缓冲决定**：界面每次完整重画，由帧缓冲比较出哪些格子变了，只重画、只送这些格子；界面代码不记录“哪里要重画”。一帧调用多次 `draw()`（空画一次，每个窗口一次），所以 `draw()` 只画不改状态（`docs/ui-design.md`）。整屏重画、整屏送出会在 FM 发射里留下脉冲（2026-12-05 实测，见下面的历史：DB6/DB7 紧挨话筒输入）。
 4. **HR_C7000 中断里不能等节拍**。
 5. **写频线上的请求会屏蔽 PTT 1 秒**（`cpsLinkBusy`）：线上的字节会被误读成耳机插孔的 PTT。调试时不要持续轮询。
 6. **FD6818 在 DMR 下寄存器 0x43 = 0x4048**，接收音量用工厂校准值等，见 `firmware/dh4570_IAP` 各处注释和提交记录。
@@ -135,7 +135,7 @@ RAM 已经很紧（原固件 bss 约 145 KB）。任务栈大小要按实测的�
 - 断言：`freertosAssertLine`。
 - 写频线调试命令（`dm32dbg.py`）：读写内存、调用函数，搬过来后是排查问题的主要手段。
 - 卡死检测：主循环超过 2 秒没跑，就由 TIMER2 中断记录被打断的 PC，并代答写频线请求。
-- **看门狗**（`services/systime.c`）：启动完成后打开（超时 3 秒），由 1 ms 中断在 tick 和主任务都在跑时喂狗。卡死 5 秒后停止喂狗，约 8 秒复位；中断全停或 CPU 异常（中断关闭）时 3 秒后复位。写频线在用（10 秒内有请求，`dm32dbg.py` 读卡死现场）或 `systime_watchdog_hold` 非 0 时照常喂狗。关机（`power_off()`，自动关机时旋钮仍开着、电源不断）和数据线升级前关掉它。复位前把原因写进不清零的 RAM（`.noinit` 段的复位记录）；重启后在 `systime_last_reset`（[0] 魔数，[1] 原因：bit 0 tick 停 / bit 1 主任务停，或 0x100+异常号，[2] PC，其余同 `systime_monitor_last` 或异常的 PSR、LR）和 `systime_watchdog_resets`（上电以来的看门狗复位次数），用 `dm32dbg.py` 读。看门狗寄存器在它的复位后保留：卡死复位后如果要用 PTT+SK1 进升级模式，先断电再开机更稳妥（引导程序是否关看门狗未确认）。
-- **数据线升级**（不进升级模式）：`python tools/debug/fw_update.py`。固件里的装载器（`services/serial_update.c`，调试命令 'D' 'U' "UPD!"）先停掉收发、锁住所有操作、关中断，再把电脑传来的升级程序（`tools/debug/updater/updater.bin`，在 git 里，改了 `updater.c` 后用 `build.sh` 重新编译）放到 0x44400 运行。它按 4 KB 扇区比较 CRC，只写变了的扇区，写完读回，最后用看门狗复位。速率 250000（375000 时电台发往电脑的字节偶尔会丢，绿色那台升级到一半断过），全部重写约 33 秒。只写带装载器标识的固件；引导程序（0xC000 以下）不碰，失败时 PTT+SK1 仍然能用。
+- **看门狗**（`services/systime.c`）：启动完成后打开（超时 3 秒），由 1 ms 中断在 tick 和主任务都在跑时喂狗。卡死 5 秒后停止喂狗，约 8 秒复位；中断全停或 CPU 异常（中断关闭）时 3 秒后复位。只有 `systime_watchdog_hold` 非 0（`dm32dbg.py` 写，读卡死现场）时照常喂狗；写频线在用不再算（2026-11-12 一次调试调用到错地址后一直不返回，线一直算在用，看门狗一直被喂，电台卡到关机为止）。关机（`power_off()`，自动关机时旋钮仍开着、电源不断）和数据线升级前关掉它。复位前把原因写进不清零的 RAM（`.noinit` 段的复位记录）；重启后在 `systime_last_reset`（[0] 魔数，[1] 原因：bit 0 tick 停 / bit 1 主任务停，或 0x100+异常号，[2] PC，其余同 `systime_monitor_last` 或异常的 PSR、LR）和 `systime_watchdog_resets`（上电以来的看门狗复位次数），用 `dm32dbg.py` 读。看门狗寄存器在它的复位后保留：卡死复位后如果要用 PTT+SK1 进升级模式，先断电再开机更稳妥（引导程序是否关看门狗未确认）。
+- **数据线升级**（不进升级模式）：`python tools/debug/fw_update.py`。固件里的装载器（`services/serial_update.c`，调试命令 'D' 'U' "UPD!"）先停掉收发、锁住所有操作、关中断，再把电脑传来的升级程序（`tools/debug/updater/updater.bin`，在 git 里，改了 `updater.c` 后用 `build.sh` 重新编译）放到 0x44400 运行。它按 4 KB 扇区比较 CRC，只写变了的扇区，写完读回，最后用看门狗复位。先按 115200 建链，再试 750000、375000、250000，用能回话的最快一档；线上丢字节或出错时逐级降速，最低回到 115200（#267；CH340 在 375000 以上偶尔丢一个回给电脑的字节，写完的扇区读回校验）。全部重写的时间取决于用到的速率。只写带装载器标识的固件；引导程序（0xC000 以下）不碰，失败时 PTT+SK1 仍然能用。
 - **复位**：只有看门狗能做整片复位（和上电一样，调制解调器、codec 都回到复位状态；RAM 保留）。看门狗计数器从初值往上数到溢出（`WDG_OT_LOAD` 7:C0000000 约 60 秒），寄存器只能 32 位写，而且它自己的寄存器在它触发的复位后**保留**：固件 `clock_init()` 第一件事就是关掉它，否则会一直复位。`watchdog_reset()`（`hal/watchdog.c`）约 1 秒后复位，写频后的重启用它。`SYS_SOFT_RSTN = 0` 会卡死（时钟和 Flash 接口的配置不复位）；跳到引导程序入口（0x03001000）能启动，但外设保持原状（曾导致复位后 DMR 发射没声音）。
 - 写频线下读写 RAM 测声码器：`vocoder/py/vocoder_bench.py time`（速度和各步骤耗时）、直接调用 `vocoderEncodeFrame` / `vocoderDecodeFrame` 和电脑上的 C 版逐位比较（见 `vocoder/README.md`）。往 0x44400 写测试程序前确认电台空闲（`slotState` 为 0），否则会覆盖正在运行的解码器。

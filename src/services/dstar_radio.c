@@ -60,6 +60,7 @@
 #include "dstar_demod.h"
 #include "dstar_radio.h"
 #include "ui.h"
+#include "last_heard.h"
 #include "voice_play.h"
 #include "afrx.h"
 #include "ambe.h"
@@ -69,8 +70,8 @@
 
 #define PCM_FRAMES    16  // 320 ms of decoded voice
 #define FRAME_LOG     64  // the last voice frames as received (12 bytes as on air), for tools over the cable
-#define PLAY_START    2   // frames queued before the playback starts (a frame every 20 ms, read in halves of 32 ms),
-#define PLAY_START_MS 40  // and the time after the first
+#define PLAY_START    2   // frames queued before the playback starts (a frame every 20 ms, the recording read every
+#define PLAY_START_MS 20  // 1 ms), and the time after the first
 #define CALL_TIMEOUT  300 // ms without a frame: the call ended
 
 #define OVERLAY_BSS __attribute__((section(".dstar_bss"))) // after the vocoder's RAM (ckcpu.ld), not zeroed
@@ -91,8 +92,21 @@ static TickType_t last_frame;
 
 /* ---- the call ---- */
 
+static struct { // what the last heard list has of this call (nxdn_radio.c: the same)
+    char src[9];
+    char dst[9];
+} listed;
+
 static void call_publish(void)
 {
+    if (!call.active) {
+        listed.src[0] = '\0'; // a new call of the same caller: to the top again
+    } else if (call.my1[0] && (strcmp(call.my1, listed.src) || strcmp(call.ur, listed.dst))) {
+        last_heard_add_callsign(LAST_HEARD_TS_DSTAR, call.my1, call.ur);
+        memcpy(listed.src, call.my1, sizeof(listed.src));
+        memcpy(listed.dst, call.ur, sizeof(listed.dst));
+    }
+
     ui_event_t ev = {.type = UI_EVENT_DATA, .what = UI_DATA_SIGNAL};
 
     ui_post(&ev);
@@ -236,11 +250,12 @@ static void on_bit(void *ctx, int bit)
 /* ---- the playback (voice_play.c) ---- */
 
 static const voice_play_cfg_t play_cfg = {
-    .frames = pcm,
+    .frames = &pcm[0][0],
     .count = PCM_FRAMES,
     .start = PLAY_START,
     .start_ms = PLAY_START_MS,
     .underruns = &dstar_radio_stats.underruns,
+    .agc = true,
 };
 
 /* ---- receiving (afrx.c runs it) ---- */
@@ -475,6 +490,7 @@ bool dstar_radio_transmitting(void)
 
 static const afrx_ops_t ops = {
     .bw = AFREC_BW_FLAT, // no band-pass, no de-emphasis
+    .read_parts = true,
     .overlay = OVERLAY_AMBE,
     .play = &play_cfg,
     .rx_init = rx_init,

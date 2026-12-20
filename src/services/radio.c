@@ -91,7 +91,8 @@ static bool fsm_on_dmr_channel(void)
 }
 
 // Someone on the channel: a beacon or a burst waits for it to be free. On the beacon's own frequency the noise only
-// (radio_aprs.c); on a DMR channel a call heard or followed by the engine; else the squelch
+// (radio_aprs.c); on a DMR channel a call heard or followed by the engine; else the squelch (held open: the noise,
+// rx_carrier_busy())
 static bool fsm_channel_busy(void)
 {
     if (aprs_tuned_away()) {
@@ -100,7 +101,7 @@ static bool fsm_channel_busy(void)
     if (rs.dmr_running) {
         return rs.audio_needs_amp || dmr_channel_busy();
     }
-    return rs.has_carrier || rs.speaker_open;
+    return rx_carrier_busy();
 }
 
 // How long a beacon or a burst waits for a free channel
@@ -207,7 +208,9 @@ static void receive_work(void)
     rx_beep_end_check();
     quiet_check();
     broadcast_check();
+    aprs_rx_update();
     eco_tick();
+    standby_led_pass();
 }
 
 // Transmitting: the tones asked (radio_tx_signal(): DTMF and the like), then as receiving (the VOX releases the PTT,
@@ -296,21 +299,28 @@ static void fsm_pass(void)
       transmit_work(): the tones, the VOX, the signal, the receive end beep, the power saving), the results.
    Scanning a digital channel it wakes every SCAN_SAMPLE_MS (5 ms) to read the signal, a DMR burst being on the air
    only 27.5 ms of every 60; step 3 still runs every 25 ms only. */
-static void RAM_CODE radio_task(void *arg)
+static void radio_task(void *arg)
 {
     TickType_t last_full_pass = 0;
 
     (void)arg;
 
     for (;;) {
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(scan_sampling() ? SCAN_SAMPLE_MS : SAMPLE_MS));
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(radio_sweep_wait_ms(scan_sampling() ? SCAN_SAMPLE_MS : SAMPLE_MS)));
 
         // 1. a new channel
-        if (rs.has_new_channel) {
+        bool applied = rs.has_new_channel;
+
+        if (applied) {
             rs.p25_follow_pending = false;
             rfsm_event(&fsm, RFSM_CHANNEL, 0);
         } else if (rs.p25_follow_pending) {
             p25_follow_apply();
+        }
+
+        // The spectrum: a point at every wake, the machine waiting (radio_sweep.c)
+        if (radio_sweep_work(applied)) {
+            continue;
         }
 
         // 2. scanning a digital channel: a reading at every wake, the rest only once SAMPLE_MS has gone by
@@ -387,6 +397,16 @@ void radio_set_channel(const codeplug_channel_t *new_channel)
     }
 }
 
+void radio_retune(void)
+{
+    taskENTER_CRITICAL();
+    if (rs.has_requested) {
+        rs.has_new_channel = true; // the same channel again: tune_channel() moves the receiver (only_retuned())
+    }
+    taskEXIT_CRITICAL();
+    radio_wake();
+}
+
 void radio_monitor(const codeplug_channel_t *channel)
 {
     bool on = (channel != NULL) && codeplug_mode_is_analog(channel->mode);
@@ -457,7 +477,7 @@ const char *radio_state_name(void)
     return rfsm_state_name(fsm.state);
 }
 
-bool radio_is_transmitting(void)
+bool RAM_CODE radio_is_transmitting(void) // also from the systick interrupt (battery.c)
 {
     return rs.is_transmitting;
 }
@@ -478,11 +498,6 @@ bool radio_get_channel(codeplug_channel_t *out)
     }
     taskEXIT_CRITICAL();
     return valid;
-}
-
-bool radio_channel_is_dmr(void)
-{
-    return rs.has_requested && (rs.requested.mode == CODEPLUG_MODE_DMR);
 }
 
 bool radio_p25_follow_allowed(void)
